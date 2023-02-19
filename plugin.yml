@@ -1,0 +1,10 @@
+name: HiroCore-HiroTeam
+author:
+  - WillyDuGang
+  - RomainSav
+  - Gaetan_LOOOL_CIMER_LA_PARTICIPATION_JSPPP
+version: 1.0.0
+api: 4.0.0
+main: HiroTeam\HiroCore\Loader
+website: https://github.com/HiroshimaTeam
+description: HiroCore lol

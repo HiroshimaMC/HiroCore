@@ -1,0 +1,24 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.strategic_tnt.air": {
+			"animation_length": 4,
+			"bones": {
+				"box": {
+					"rotation": {
+						"0.0": [0, 0, 0],
+						"0.4583": [-5, 0, 0],
+						"1.5": [7.5, 0, 0],
+						"2.0417": [0, 0, 0]
+					}
+				},
+				"elices": {
+					"rotation": {
+						"0.0": [0, 90, 0],
+						"2.0417": [0, -90, 0]
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,368 @@
+<?php
+
+namespace HiroTeam\HiroCore\listeners;
+
+use HiroTeam\HiroCore\api\TranslateAPI;
+use HiroTeam\HiroCore\HiroCoreMain;
+use HiroTeam\HiroCore\tasks\basics\DelayTeleportTask;
+use pocketmine\block\BlockLegacyIds;
+use pocketmine\block\Chest;
+use pocketmine\block\inventory\DoubleChestInventory;
+use pocketmine\block\tile\Chest as TileChest;
+use pocketmine\event\entity\EntityCombustEvent;
+use pocketmine\event\entity\EntityDamageByEntityEvent;
+use pocketmine\event\entity\EntityDamageEvent;
+use pocketmine\event\entity\EntityItemPickupEvent;
+use pocketmine\event\entity\ProjectileHitEntityEvent;
+use pocketmine\event\entity\ProjectileHitEvent;
+use pocketmine\event\player\PlayerChatEvent;
+use pocketmine\event\player\PlayerCreationEvent;
+use pocketmine\event\player\PlayerDeathEvent;
+use pocketmine\event\player\PlayerExhaustEvent;
+use pocketmine\event\player\PlayerGameModeChangeEvent;
+use pocketmine\event\player\PlayerInteractEvent;
+use pocketmine\event\player\PlayerItemConsumeEvent;
+use pocketmine\event\player\PlayerItemHeldEvent;
+use pocketmine\event\player\PlayerJoinEvent;
+use pocketmine\event\player\PlayerMoveEvent;
+use pocketmine\event\player\PlayerQuitEvent;
+use pocketmine\event\server\CommandEvent;
+use pocketmine\item\ItemIds;
+use pocketmine\network\mcpe\protocol\PlaySoundPacket;
+use pocketmine\player\GameMode;
+use pocketmine\utils\Config;
+use pocketmine\world\biome\BiomeRegistry;
+use pocketmine\world\format\Chunk;
+use pocketmine\world\particle\HappyVillagerParticle;
+use HiroTeam\HiroCore\api\FactionAPI;
+use HiroTeam\HiroCore\api\VanishAPI;
+use HiroTeam\HiroCore\libs\muqsit\invmenu\InvMenu;
+use HiroTeam\HiroCore\libs\muqsit\invmenu\type\InvMenuTypeIds;
+use HiroTeam\HiroCore\Loader;
+use HiroTeam\HiroCore\player\HiPlayer;
+
+class PlayerListener extends PluginListener
+{
+    /** @var array */
+    private array $chatCooldown = [];
+
+    private Config $badwords;
+
+    public function __construct()
+    {
+        $this->badwords = new Config(Loader::getInstance()->getDataFolder() . "badwords.json", Config::JSON);
+        parent::__construct();
+    }
+
+    /**
+     * @param PlayerCreationEvent $event
+     * @priority NORMAL
+     */
+    public function onPlayerCreation(PlayerCreationEvent $event): void
+    {
+        $event->setPlayerClass(HiPlayer::class);
+    }
+
+    /**
+     * @param PlayerChatEvent $event
+     * @priority NORMAL
+     */
+    public function onPlayerChat(PlayerChatEvent $event): void
+    {
+        /** @var HiPlayer $player */
+        $player = $event->getPlayer();
+
+        //////////////// ANTI SPAM ////////////////
+        if (isset($this->chatCooldown[$player->getName()])) {
+            $time = $this->chatCooldown[$player->getName()];
+            if ($time <= time() || !$time) {
+                $this->chatCooldown[$player->getName()] = time() + 2;
+            } else {
+                $event->cancel();
+                return;
+            }
+        } else {
+            $this->chatCooldown[$player->getName()] = time() + 2;
+        }
+
+        ///////////////// BAD WORDS FILTER //////////////////
+        $message = $event->getMessage();
+        foreach ($this->badwords->getAll() as $word) {
+            $message = preg_replace_callback('/\b' . $word . '\b/i', function ($matches) {
+                return str_repeat("*", strlen($matches[0]));
+            }, $message);
+        }
+
+        //////////////// CHAT FORMAT ////////////////
+        $event->setFormat($player->getRank()->getChatFormat($message));
+
+        //////////////// FACTION CHAT ////////////////
+        if (isset(FactionAPI::$chats[$player->getXuid()])) {
+            $chatMode = FactionAPI::$chats[$player->getXuid()];
+            if ($chatMode === "faction") FactionAPI::sendFactionMessage($player, $event->getFormat());
+            if ($chatMode === "allies") FactionAPI::sendAlliesMessage($player, [], $event->getFormat());
+            $event->cancel();
+            return;
+        }
+    }
+
+    /**
+     * @param PlayerDeathEvent $event
+     * @priority NORMAL
+     */
+    public function onDeath(PlayerDeathEvent $event): void
+    {
+        $deathPlayer = $event->getPlayer();
+        if ($deathPlayer instanceof HiPlayer) {
+            $deathPlayer->addDeaths();
+            $deathPlayer->setInCombat(false);
+            $cause = $deathPlayer->getLastDamageCause();
+            if ($cause instanceof EntityDamageByEntityEvent) {
+                $killer = $cause->getDamager();
+                if ($killer instanceof HiPlayer) {
+                    $killer->addKills();
+                    $killer->setInCombat(false);
+                }
+            }
+        }
+    }
+
+    /**
+     * @param PlayerJoinEvent $event
+     * @priority NORMAL
+     */
+    public function onPlayerJoin(PlayerJoinEvent $event): void
+    {
+        $player = $event->getPlayer();
+        if (!$player instanceof HiPlayer) return;
+
+        $exist = VanishAPI::exist($player);
+        $player->setVanished($exist, !$exist);
+        VanishAPI::updateVanish($player);
+    }
+
+    /**
+     * @param ProjectileHitEvent $event
+     * @priority NORMAL
+     */
+    public function onProjectileHit(ProjectileHitEvent $event): void
+    {
+        $projectile = $event->getEntity();
+        $entity = $projectile->getOwningEntity();
+        if ($entity instanceof HiPlayer && $event instanceof ProjectileHitEntityEvent) {
+            $target = $event->getEntityHit();
+            if ($target instanceof HiPlayer) {
+                if ($target->getGamemode() !== GameMode::SURVIVAL()) return;
+                if ($target->isVanished()) return;
+                $pk = new PlaySoundPacket();
+                $pk->x = $entity->getPosition()->getX();
+                $pk->y = $entity->getPosition()->getY();
+                $pk->z = $entity->getPosition()->getZ();
+                $pk->volume = 1;
+                $pk->pitch = 1;
+                $pk->soundName = "random.orb";
+                $entity->getNetworkSession()->sendDataPacket($pk);
+            }
+        }
+    }
+
+    /**
+     * @param EntityItemPickupEvent $event
+     * @priority NORMAL
+     */
+    public function onItemPickup(EntityItemPickupEvent $event): void
+    {
+        $origin = $event->getEntity();
+        if ($origin instanceof HiPlayer) {
+            if ($origin->isVanished()) $event->cancel();
+        }
+    }
+
+    /**
+     * @param EntityDamageEvent $event
+     * @priority NORMAL
+     */
+    public function onDamage(EntityDamageEvent $event): void
+    {
+        $player = $event->getEntity();
+        if ($player instanceof HiPlayer) {
+            if ($player->isVanished()) $event->cancel();
+        }
+    }
+
+    /**
+     * @param EntityDamageByEntityEvent $event
+     * @priority NORMAL
+     */
+    public function onEntityDamageByEntity(EntityDamageByEntityEvent $event): void
+    {
+        $damager = $event->getDamager();
+        $victim = $event->getEntity();
+        if ($damager instanceof HiPlayer && $victim instanceof HiPlayer) {
+            $event->setKnockBack(0.42);
+            $damager->setInCombat();
+            $victim->setInCombat();
+            TranslateAPI::sendTranslatedTip($damager, "ON_COMBAT_TIP", [
+                'second' => 10
+            ]);
+            TranslateAPI::sendTranslatedTip($victim, "ON_COMBAT_TIP", [
+                'second' => 10
+            ]);
+        }
+    }
+
+    public function onCommand(CommandEvent $event)
+    {
+        $player = $event->getSender();
+        if (!($player instanceof HiPlayer)) return;
+        if ($player->isInCombat()) {
+            TranslateAPI::sendTranslatedMessage($player, "NOT_ALLOWED_COMMAND_ON_COMBAT_TIP", [
+                'second' => $player->getInCombatCooldown() - time()
+            ]);
+            $event->cancel();
+        }
+    }
+
+    /**
+     * @param EntityCombustEvent $event
+     * @priority NORMAL
+     */
+    public function onPlayerBurn(EntityCombustEvent $event): void
+    {
+        $player = $event->getEntity();
+        if ($player instanceof HiPlayer) {
+            if ($player->isVanished()) $event->cancel();
+        }
+    }
+
+    /**
+     * @param PlayerExhaustEvent $event
+     * @priority NORMAL
+     */
+    public function onExhaust(PlayerExhaustEvent $event): void
+    {
+        $player = $event->getEntity();
+        if ($player instanceof HiPlayer) {
+            if ($player->isVanished()) $event->cancel();
+        }
+    }
+
+    /**
+     * @param PlayerGameModeChangeEvent $event
+     * @priority NORMAL
+     */
+    public function onGamemodeChange(PlayerGameModeChangeEvent $event): void
+    {
+        $player = $event->getPlayer();
+        if ($player instanceof HiPlayer) {
+            if (!$player->isVanished()) return;
+            $player->setFlying(true);
+            $player->setAllowFlight(true);
+        }
+    }
+
+    /**
+     * @param PlayerInteractEvent $event
+     * @priority NORMAL
+     */
+    public function onInteract(PlayerInteractEvent $event): void
+    {
+        $player = $event->getPlayer();
+        $item = $event->getItem();
+        $block = $event->getBlock();
+        $chest = $event->getBlock();
+        $tile = $chest->getPosition()->getWorld()->getTile($block->getPosition());
+        $action = $event->getAction();
+        if ($player instanceof HiPlayer) {
+            if ($player->isVanished()) {
+                if ($block instanceof Chest && $tile instanceof TileChest) {
+                    if ($action === PlayerInteractEvent::RIGHT_CLICK_BLOCK) {
+                        if (!$player->isSneaking()) {
+                            $event->cancel();
+                            $inv = $tile->getInventory();
+                            $content = $inv->getContents();
+                            if (!is_null($content)) {
+                                if ($inv instanceof DoubleChestInventory) {
+                                    $menu = InvMenu::create(InvMenuTypeIds::TYPE_DOUBLE_CHEST);
+                                } else {
+                                    $menu = InvMenu::create(InvMenuTypeIds::TYPE_CHEST);
+                                }
+                                $menu->getInventory()->setContents($content);
+                                $menu->setListener(InvMenu::readonly());
+                                $menu->setName($block->getName());
+                                $menu->send($player);
+                            } else {
+                                $player->sendTranslateMessage("VANISH_EMPTY_CHEST");
+                            }
+                        }
+                    } else {
+                        $event->cancel();
+                    }
+                }
+            }
+
+            if ($action === PlayerInteractEvent::RIGHT_CLICK_BLOCK && $item->getId() === ItemIds::DYE && $item->getMeta() === 15) {
+                if ($block->getId() === BlockLegacyIds::WHEAT_BLOCK ||
+                    $block->getId() === BlockLegacyIds::CARROTS ||
+                    $block->getId() === BlockLegacyIds::POTATOES ||
+                    $block->getId() === BlockLegacyIds::BEETROOT_BLOCK ||
+                    $block->getId() === BlockLegacyIds::PUMPKIN_STEM ||
+                    $block->getId() === BlockLegacyIds::MELON_STEM) {
+
+                    for ($i = 0; $i < 15; $i++) {
+                        $pos = clone $block->getPosition()->add(0.5, 0, 0.5);
+                        $pos = $pos->add(mt_rand(-4, 4) / 10, mt_rand(1, 8) / 10, mt_rand(-4, 4) / 10);
+                        $particles = new HappyVillagerParticle();
+                        $block->getPosition()->getWorld()->addParticle($pos, $particles);
+                    }
+                }
+            }
+        }
+    }
+
+    public function onHeldItem(PlayerItemHeldEvent $event)
+    {
+        $player = $event->getPlayer();
+        if ($player->isCreative() and HiroCoreMain::DEV_MODE) {
+            $player->sendTip("§l§9ID§r " . $event->getItem()->getId() . "§f:" . $event->getItem()->getMeta());
+        }
+    }
+
+    public function onQuit(PlayerQuitEvent $event)
+    {
+        /** @var HiPlayer $player */
+        $player = $event->getPlayer();
+        if ($player->isInCombat()) {
+            // TODO: Add a form (https://media.discordapp.net/attachments/739077279551848460/936346672114589746/unknown.png) when player reconnect
+            foreach ($player->getInventory()->getContents() as $item) {
+                $player->dropItem($item);
+            }
+            foreach ($player->getArmorInventory()->getContents() as $item) {
+                $player->dropItem($item);
+            }
+            $player->getInventory()->setContents([]);
+            $player->getArmorInventory()->setContents([]);
+        }
+    }
+
+    public function onEat(PlayerItemConsumeEvent $event)
+    {
+        $player = $event->getPlayer();
+        if (!$player instanceof HiPlayer) return;
+        $item = $event->getItem();
+        if ($item->getId() !== 322) return;
+    }
+
+    public function onMove(PlayerMoveEvent $event)
+    {
+        $player = $event->getPlayer();
+        if (HiroCoreMain::DEV_MODE) {
+            $chunkX = floor($player->getPosition()->getX() / 16);
+            $chunkZ = floor($player->getPosition()->getZ() / 16);
+            $chunk = $player->getWorld()->getChunk($chunkX, $chunkZ);
+            if (!$chunk instanceof Chunk) return;
+            $player->sendTip("§9§lBiome: §r" . BiomeRegistry::getInstance()->getBiome($chunk->getBiomeId(7, 7))->getName());
+        }
+    }
+
+}
