@@ -1,0 +1,25 @@
+
+block: '245'
+item: '262:6'
+
+list:
+  -
+    chance: 10
+    item: '1:0'
+    description: 'Item 1:0'
+  -
+    chance: 10
+    item: '2:0'
+    description: 'Item 2:0'
+  -
+    chance: 10
+    item: '3:0'
+    description: 'Item 3:0'
+  -
+    chance: 10
+    item: '4:0'
+    description: 'Item 4:0'
+  -
+    chance: 50
+    item: '5:0'
+    description: 'Item 5:0'

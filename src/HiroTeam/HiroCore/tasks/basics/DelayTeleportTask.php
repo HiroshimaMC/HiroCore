@@ -2,6 +2,7 @@
 
 namespace HiroTeam\HiroCore\tasks\basics;
 
+use HiroTeam\HiroCore\utils\SoundFactory;
 use pocketmine\entity\effect\EffectInstance;
 use pocketmine\entity\effect\VanillaEffects;
 use pocketmine\scheduler\Task;
@@ -30,8 +31,7 @@ class DelayTeleportTask extends Task {
 	 * @param HiPlayer $player
 	 * @param Position $position
 	 */
-	public function __construct(private HiPlayer $player, private Position $position) {
-
+	public function __construct(private HiPlayer $player, private Position $position, private $callback = null) {
 		$this->px = round($player->getPosition()->x);
 		$this->py = round($player->getPosition()->y);
 		$this->pz = round($player->getPosition()->z);
@@ -62,9 +62,14 @@ class DelayTeleportTask extends Task {
 
 		if ($this->time === 0) {
 			$this->player->getEffects()->remove(VanillaEffects::BLINDNESS());
-			$this->player->sendSound(new NoteSound(NoteInstrument::PIANO(), 25));
-			$this->player->sendTranslateTip("UTILS_TELEPORT_SUCCESS");
+            $this->player->sendTranslateTip("UTILS_TELEPORT_SUCCESS");
+            if ($this->callback){
+                $callback = $this->callback;
+                /** @var callable $callback */
+                $callback($this->player);
+            }
             $this->player->teleport($this->position);
+            SoundFactory::playSoundTo($this->player, SoundFactory::NOTE_CHIME, 1, 1, 0.3);
             $this->cancel(false);
             return;
 		}

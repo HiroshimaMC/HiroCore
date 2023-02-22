@@ -38,4 +38,11 @@ class Time {
 
 		return ["s" => floor($seconds % 60), "m" => floor($minutes % 60), "h" => floor($hours % 24), "d" => floor($days)];
 	}
+
+    public static function getMicroTime(): int
+    {
+        $mt = explode(' ', microtime());
+        $mt = ((int)$mt[1]) * 1000 + ((int)round($mt[0] * 1000));
+        return $mt;
+    }
 }

@@ -101,6 +101,6 @@ class Utils {
 		$percent = $current / $max;
 		$progressBars = $bars * $percent;
 
-		return $int ? $percent * 100 : str_repeat($completeColor . "|", $progressBars) . str_repeat($nullColor . "|", $bars - $progressBars);
+		return $int ? $percent * 100 : $nullColor . "|";
 	}
 }

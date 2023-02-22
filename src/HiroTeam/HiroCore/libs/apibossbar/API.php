@@ -2,18 +2,13 @@
 
 namespace HiroTeam\HiroCore\libs\apibossbar;
 
-use pocketmine\plugin\Plugin;
+use HiroTeam\HiroCore\libs\PluginLib;
+use HiroTeam\HiroCore\Loader;
 
-class API
+class API extends PluginLib
 {
+    public function onEnable(Loader $loader): void {
+        PacketListener::register($loader);
+    }
 
-	/**
-	 * Needs to be run by plugins using the virion in onEnable(), used to register a listener for BossBarPacket
-	 * @param Plugin $plugin
-	 */
-	public static function load(Plugin $plugin)
-	{
-		//Handle packets related to boss bars
-		PacketListener::register($plugin);
-	}
 }

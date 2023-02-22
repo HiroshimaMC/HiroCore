@@ -2,6 +2,7 @@
 
 namespace HiroTeam\HiroCore\listeners;
 
+use HiroTeam\HiroCore\api\TeleportAPI;
 use HiroTeam\HiroCore\api\TranslateAPI;
 use HiroTeam\HiroCore\HiroCoreMain;
 use HiroTeam\HiroCore\tasks\basics\DelayTeleportTask;
@@ -9,6 +10,7 @@ use pocketmine\block\BlockLegacyIds;
 use pocketmine\block\Chest;
 use pocketmine\block\inventory\DoubleChestInventory;
 use pocketmine\block\tile\Chest as TileChest;
+use pocketmine\event\block\BlockBreakEvent;
 use pocketmine\event\entity\EntityCombustEvent;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityDamageEvent;
@@ -47,9 +49,11 @@ class PlayerListener extends PluginListener
     private array $chatCooldown = [];
 
     private Config $badwords;
+    private Config $worldBorderConfig;
 
     public function __construct()
     {
+        $this->worldBorderConfig = new Config(Loader::getInstance()->getDataFolder() . "worldborder.yml", Config::YAML);
         $this->badwords = new Config(Loader::getInstance()->getDataFolder() . "badwords.json", Config::JSON);
         parent::__construct();
     }
@@ -125,6 +129,7 @@ class PlayerListener extends PluginListener
                 }
             }
         }
+        $deathPlayer->lastDeathPosition = clone $deathPlayer->getPosition();
     }
 
     /**
@@ -187,6 +192,11 @@ class PlayerListener extends PluginListener
         $player = $event->getEntity();
         if ($player instanceof HiPlayer) {
             if ($player->isVanished()) $event->cancel();
+            if($event->getCause() === EntityDamageEvent::CAUSE_VOID){
+                $player->teleport($player->getWorld()->getSpawnLocation());
+                $event->cancel();
+               $player->sendTranslateMessage('FALL_IN_VOID');
+            }
         }
     }
 
@@ -259,6 +269,21 @@ class PlayerListener extends PluginListener
             $player->setFlying(true);
             $player->setAllowFlight(true);
         }
+    }
+
+    /**
+     * @param BlockBreakEvent $event
+     * @priority HIGHEST
+     */
+    public function onBreak(BlockBreakEvent $event){
+        $player = $event->getPlayer();
+        $inventory = $player->getInventory();
+        $returnItem = $inventory->addItem(...$event->getDrops());
+        $event->setDrops([]);
+        foreach ($returnItem as $item){
+            $player->getWorld()->dropItem($event->getBlock()->getPosition(), $item);
+        }
+
     }
 
     /**
@@ -343,6 +368,9 @@ class PlayerListener extends PluginListener
             $player->getInventory()->setContents([]);
             $player->getArmorInventory()->setContents([]);
         }
+
+        TeleportAPI::getInstance()->denyRequest($player);
+        TeleportAPI::getInstance()->removeLastPosition($player);
     }
 
     public function onEat(PlayerItemConsumeEvent $event)
@@ -355,13 +383,18 @@ class PlayerListener extends PluginListener
 
     public function onMove(PlayerMoveEvent $event)
     {
-        $player = $event->getPlayer();
-        if (HiroCoreMain::DEV_MODE) {
-            $chunkX = floor($player->getPosition()->getX() / 16);
-            $chunkZ = floor($player->getPosition()->getZ() / 16);
-            $chunk = $player->getWorld()->getChunk($chunkX, $chunkZ);
-            if (!$chunk instanceof Chunk) return;
-            $player->sendTip("§9§lBiome: §r" . BiomeRegistry::getInstance()->getBiome($chunk->getBiomeId(7, 7))->getName());
+        if ($event->getTo()->distance($event->getFrom()) >= 0.1) {
+            /** @var HiPlayer $player */
+            $player = $event->getPlayer();
+            $worldName = $player->getWorld()->getFolderName();
+            $borderLimit = $this->worldBorderConfig->get($worldName);
+            if (!$borderLimit){
+                $borderLimit = $this->worldBorderConfig->get('default');
+            }
+            if (abs($event->getTo()->getX()) >= $borderLimit || abs($event->getTo()->getZ()) >= $borderLimit) {
+                $event->cancel();
+                $player->sendTranslateMessage('REACHED_WORLD_BORDER_LIMIT');
+            }
         }
     }
 

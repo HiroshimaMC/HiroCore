@@ -192,12 +192,11 @@ class BossBar
 	 */
 	public function hideFrom(array $players): void
 	{
-		$pk = new BossEventPacket();
-		$pk->eventType = BossEventPacket::TYPE_HIDE;
 		foreach ($players as $player) {
 			if (!$player->isConnected()) continue;
-			$pk->bossActorUniqueId = $this->actorId ?? $player->getId();
-			$player->getNetworkSession()->sendDataPacket($this->addDefaults($pk));
+            $bossActorUniqueId = $this->actorId ?? $player->getId();
+            $pk = BossEventPacket::hide($bossActorUniqueId);
+			$player->getNetworkSession()->sendDataPacket($pk);
 		}
 	}
 
@@ -216,12 +215,11 @@ class BossBar
 	 */
 	public function showTo(array $players): void
 	{
-		$pk = new BossEventPacket();
-		$pk->eventType = BossEventPacket::TYPE_SHOW;
 		foreach ($players as $player) {
 			if (!$player->isConnected()) continue;
-			$pk->bossActorUniqueId = $this->actorId ?? $player->getId();
-			$player->getNetworkSession()->sendDataPacket($this->addDefaults($pk));
+			$bossActorUniqueId = $this->actorId ?? $player->getId();
+            $pk = BossEventPacket::show($bossActorUniqueId, $this->getFullTitle(), $this->getPercentage());
+			$player->getNetworkSession()->sendDataPacket($pk);
 		}
 	}
 
@@ -281,12 +279,11 @@ class BossBar
 	 */
 	protected function sendBossPacket(array $players): void
 	{
-		$pk = new BossEventPacket();
-		$pk->eventType = BossEventPacket::TYPE_SHOW;
 		foreach ($players as $player) {
 			if (!$player->isConnected()) continue;
-			$pk->bossActorUniqueId = $this->actorId ?? $player->getId();
-			$player->getNetworkSession()->sendDataPacket($this->addDefaults($pk));
+            $bossActorUniqueId = $this->actorId ?? $player->getId();
+            $pk = BossEventPacket::show($bossActorUniqueId, $this->getFullTitle(), $this->getPercentage());
+			$player->getNetworkSession()->sendDataPacket($pk);
 		}
 	}
 
@@ -295,11 +292,10 @@ class BossBar
 	 */
 	protected function sendRemoveBossPacket(array $players): void
 	{
-		$pk = new BossEventPacket();
-		$pk->eventType = BossEventPacket::TYPE_HIDE;
 		foreach ($players as $player) {
 			if (!$player->isConnected()) continue;
-			$pk->bossActorUniqueId = $this->actorId ?? $player->getId();
+			$bossActorUniqueId = $this->actorId ?? $player->getId();
+            $pk = BossEventPacket::hide($bossActorUniqueId);
 			$player->getNetworkSession()->sendDataPacket($pk);
 		}
 	}
@@ -309,12 +305,10 @@ class BossBar
 	 */
 	protected function sendBossTextPacket(array $players): void
 	{
-		$pk = new BossEventPacket();
-		$pk->eventType = BossEventPacket::TYPE_TITLE;
-		$pk->title = $this->getFullTitle();
 		foreach ($players as $player) {
 			if (!$player->isConnected()) continue;
-			$pk->bossActorUniqueId = $this->actorId ?? $player->getId();
+			$bossActorUniqueId = $this->actorId ?? $player->getId();
+            $pk = BossEventPacket::title($bossActorUniqueId, $this->getFullTitle());
 			$player->getNetworkSession()->sendDataPacket($pk);
 		}
 	}
@@ -336,24 +330,12 @@ class BossBar
 	 */
 	protected function sendBossHealthPacket(array $players): void
 	{
-		$pk = new BossEventPacket();
-		$pk->eventType = BossEventPacket::TYPE_HEALTH_PERCENT;
-		$pk->healthPercent = $this->getPercentage();
 		foreach ($players as $player) {
 			if (!$player->isConnected()) continue;
-			$pk->bossActorUniqueId = $this->actorId ?? $player->getId();
+			$bossActorUniqueId = $this->actorId ?? $player->getId();
+            $pk = BossEventPacket::healthPercent($bossActorUniqueId, $this->getPercentage());
 			$player->getNetworkSession()->sendDataPacket($pk);
 		}
-	}
-
-	private function addDefaults(BossEventPacket $pk): BossEventPacket
-	{
-		$pk->title = $this->getFullTitle();
-		$pk->healthPercent = $this->getPercentage();
-		$pk->unknownShort = 1;
-		$pk->color = 0;//Does not function anyways
-		$pk->overlay = 0;//Neither. Typical for Mojang: Copy-pasted from Java edition
-		return $pk;
 	}
 
 	public function __toString(): string

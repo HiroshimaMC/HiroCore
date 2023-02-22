@@ -2,9 +2,12 @@
 
 namespace HiroTeam\HiroCore\entities;
 
+use HiroTeam\HiroCore\entities\custom\Slapper;
 use pocketmine\data\bedrock\EntityLegacyIds;
 use pocketmine\entity\EntityDataHelper;
+use pocketmine\entity\EntityDataHelper as Helper;
 use pocketmine\entity\EntityFactory;
+use pocketmine\entity\Human;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\world\World;
 use HiroTeam\HiroCore\entities\basic\BoxEntity;
@@ -85,5 +88,11 @@ class EntityManager {
 		$factory->register(ElderGuardian::class, function (World $world, CompoundTag $nbt): ElderGuardian {
 			return new ElderGuardian(EntityDataHelper::parseLocation($nbt, $world), $nbt);
 		}, ["ElderGuardian", "minecraft:elder_guardian"], EntityLegacyIds::ELDER_GUARDIAN);
+
+        $factory->register(Slapper::class, function(World $world, CompoundTag $nbt) : Slapper{
+            return new Slapper(Helper::parseLocation($nbt, $world), Slapper::parseSkinNBT($nbt), $nbt);
+        }, ['Slapper']);
+
+
 	}
 }

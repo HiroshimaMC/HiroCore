@@ -9,19 +9,17 @@ use HiroTeam\HiroCore\HiroCoreMain;
 use HiroTeam\HiroCore\libs\fakeinventories\inventories\FakeInventoryManager;
 use HiroTeam\HiroCore\libs\fakeinventories\listeners\inventory\InventoryTransactionListener;
 use HiroTeam\HiroCore\libs\fakeinventories\listeners\packet\DataPacketReceiveListener;
+use HiroTeam\HiroCore\libs\PluginLib;
+use HiroTeam\HiroCore\Loader;
 use pocketmine\Server;
 
-class FakeInventoryMain
+class FakeInventoryMain extends PluginLib
 {
     private static self $instance;
     private FakeInventoryManager $fakeInventoryManager;
 
-    public function __construct()
-    {
-        $this->onEnable();
-    }
 
-    public function onEnable(): void
+    public function onEnable(Loader $loader): void
     {
         self::$instance = $this;
         $this->fakeInventoryManager = new FakeInventoryManager();
@@ -35,7 +33,7 @@ class FakeInventoryMain
             new DataPacketReceiveListener()
         ];
         foreach ($listeners as $listener) {
-            $this->getServer()->getPluginManager()->registerEvents($listener, HiroCoreMain::getInstance());
+            $this->getServer()->getPluginManager()->registerEvents($listener, Loader::getInstance());
         }
     }
 

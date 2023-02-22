@@ -4,6 +4,8 @@ namespace HiroTeam\HiroCore\player;
 
 use pocketmine\block\BlockLegacyIds;
 use pocketmine\entity\Location;
+use pocketmine\event\entity\EntityDamageEvent;
+use pocketmine\item\Item;
 use pocketmine\math\Vector3;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\network\mcpe\NetworkSession;
@@ -11,6 +13,7 @@ use pocketmine\permission\Permission;
 use pocketmine\player\Player;
 use pocketmine\player\PlayerInfo;
 use pocketmine\Server;
+use pocketmine\world\Position;
 use pocketmine\world\sound\Sound;
 use HiroTeam\HiroCore\api\HomeAPI;
 use HiroTeam\HiroCore\api\PlayerAPI;
@@ -64,6 +67,13 @@ class HiPlayer extends Player implements BasePlayer {
 	/** @var int */
 	private int $breakTime;
 
+    /**
+     * @var bool
+     */
+    private bool $isInvincible = false;
+
+    public Position $lastDeathPosition;
+
 	/**
 	 * @param Server $server
 	 * @param NetworkSession $session
@@ -78,6 +88,42 @@ class HiPlayer extends Player implements BasePlayer {
 		PlayerAPI::setDefaultData($this);
 		HomeAPI::setDefaultData($this);
 	}
+
+
+    public function getName(): string{
+        $username = $this->username;
+
+        if($this->hasSpaces($username)){
+            $username = str_replace(" ", "_", $username);
+
+            $this->username = $username;
+            $this->displayName = $username;
+            $this->iusername = strtolower($username);
+
+            return $username;
+        }
+
+        return $username;
+    }
+
+    public function getDisplayName(): string{
+        $displayName = $this->displayName;
+
+        if($this->hasSpaces($displayName)){
+            $displayName = str_replace(" ", "_", $displayName);
+
+            $this->username = $displayName;
+            $this->displayName = $displayName;
+            $this->iusername = strtolower($displayName);
+
+            return $displayName;
+        }
+        return $displayName;
+    }
+
+    private function hasSpaces(string $string): bool{
+        return strpos($string, ' ') !== false;
+    }
 
 	/**
 	 * @param int $money
@@ -478,4 +524,45 @@ class HiPlayer extends Player implements BasePlayer {
 
 		PlayerAPI::saveOnePlayer($this);
 	}
+
+    /**
+     * @param bool $isInvincible
+     */
+    public function setInvincible(bool $isInvincible): void
+    {
+        $this->isInvincible = $isInvincible;
+    }
+
+    /**
+     * @return bool
+     */
+    public function isInvincible(): bool
+    {
+        return $this->isInvincible;
+    }
+
+    public function attack(EntityDamageEvent $source): void
+    {
+        parent::attack($source);
+        if ($source->isCancelled()) return;
+        if ($this->isInvincible()){
+            $source->cancel();
+        }
+    }
+
+    /**
+     * @param Item[] $items
+     * @param Position|null $position
+     * @return void
+     */
+    public function giveItems(array $items, Position $position = null){
+        $inv = $this->getInventory();
+        $returnItems = $inv->addItem(...$items);
+        if (!$position){
+            $position = $this->getPosition();
+        }
+        foreach ($returnItems as $item){
+            $this->getWorld()->dropItem($position, $item);
+        }
+    }
 }

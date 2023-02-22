@@ -8,3 +8,24 @@ api: 4.0.0
 main: HiroTeam\HiroCore\Loader
 website: https://github.com/HiroshimaTeam
 description: HiroCore lol
+
+commands:
+  test:
+    permission: op
+    usage: test
+
+permissions:
+  op:
+    default: op
+  clear.use:
+    default: op
+  feed.use:
+    default: op
+  fly.use:
+    default: op
+  furnace.use:
+    default: op
+  furnaceall.use:
+    default: op
+  heal.use:
+    default: op

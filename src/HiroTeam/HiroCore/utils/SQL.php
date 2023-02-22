@@ -24,7 +24,7 @@ class SQL {
 	}
 
 	public static function getMysqli(): mysqli {
-		return new mysqli("mysql-willydugang.alwaysdata.net", "212848", "kbki2479", "willydugang_hiroshima", 3306);
+		return new mysqli("containers-us-west-74.railway.app", "root", "GVOVID2GRHHdWW9JwvDD", "railway", 7704);
 	}
 
 	public static function getSQLite(?string $path = null): SQLite3 {

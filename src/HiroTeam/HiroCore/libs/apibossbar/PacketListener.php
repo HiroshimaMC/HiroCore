@@ -15,7 +15,7 @@ class PacketListener implements Listener
 
 	public static function isRegistered(): bool
 	{
-		return self::$registrant instanceof Plugin;
+		return isset(self::$registrant);
 	}
 
 	public static function getRegistrant(): Plugin

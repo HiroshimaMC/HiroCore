@@ -158,12 +158,11 @@ class DiverseBossBar extends BossBar
 	 */
 	public function showTo(array $players): void
 	{
-		$pk = new BossEventPacket();
-		$pk->eventType = BossEventPacket::TYPE_SHOW;
 		foreach ($players as $player) {
 			if(!$player->isConnected()) continue;
-			$pk->bossActorUniqueId = $this->actorId ?? $player->getId();
-			$player->getNetworkSession()->sendDataPacket($this->addDefaults($player, $pk));
+			$bossActorUniqueId = $this->actorId ?? $player->getId();
+            $pk = BossEventPacket::show($bossActorUniqueId, $this->getFullTitleFor($player), $this->getPercentageFor($player));
+			$player->getNetworkSession()->sendDataPacket($pk);
 		}
 	}
 
@@ -172,12 +171,11 @@ class DiverseBossBar extends BossBar
 	 */
 	protected function sendBossPacket(array $players): void
 	{
-		$pk = new BossEventPacket();
-		$pk->eventType = BossEventPacket::TYPE_SHOW;
 		foreach ($players as $player) {
 			if(!$player->isConnected()) continue;
-			$pk->bossActorUniqueId = $this->actorId ?? $player->getId();
-			$player->getNetworkSession()->sendDataPacket($this->addDefaults($player, $pk));
+			$bossActorUniqueId = $this->actorId ?? $player->getId();
+            $pk = BossEventPacket::title($bossActorUniqueId, $this->getFullTitleFor($player));
+			$player->getNetworkSession()->sendDataPacket($pk);
 		}
 	}
 
@@ -186,12 +184,10 @@ class DiverseBossBar extends BossBar
 	 */
 	protected function sendBossTextPacket(array $players): void
 	{
-		$pk = new BossEventPacket();
-		$pk->eventType = BossEventPacket::TYPE_TITLE;
 		foreach ($players as $player) {
 			if(!$player->isConnected()) continue;
-			$pk->bossActorUniqueId = $this->actorId ?? $player->getId();
-			$pk->title = $this->getFullTitleFor($player);
+			$bossActorUniqueId = $this->actorId ?? $player->getId();
+            $pk = BossEventPacket::title($bossActorUniqueId, $this->getFullTitleFor($player));
 			$player->getNetworkSession()->sendDataPacket($pk);
 		}
 	}
@@ -216,24 +212,12 @@ class DiverseBossBar extends BossBar
 	 */
 	protected function sendBossHealthPacket(array $players): void
 	{
-		$pk = new BossEventPacket();
-		$pk->eventType = BossEventPacket::TYPE_HEALTH_PERCENT;
 		foreach ($players as $player) {
 			if(!$player->isConnected()) continue;
-			$pk->bossActorUniqueId = $this->actorId ?? $player->getId();
-			$pk->healthPercent = $this->getPercentageFor($player);
+			$bossActorUniqueId = $this->actorId ?? $player->getId();
+            $pk = BossEventPacket::healthPercent($bossActorUniqueId, $this->getPercentageFor($player));
 			$player->getNetworkSession()->sendDataPacket($pk);
 		}
-	}
-
-	private function addDefaults(Player $player, BossEventPacket $pk): BossEventPacket
-	{
-		$pk->title = $this->getFullTitleFor($player);
-		$pk->healthPercent = $this->getPercentageFor($player);
-		$pk->unknownShort = 1;
-		$pk->color = 0;//Does not function anyways
-		$pk->overlay = 0;//neither. Typical for Mojang: Copy-pasted from Java edition
-		return $pk;
 	}
 
 	public function getAttributeMap(Player $player = null): AttributeMap

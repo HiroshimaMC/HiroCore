@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace HiroTeam\HiroCore\libs\fakeinventories\listeners\packet;
 
-use HiroTeam\HiroCore\HiroCoreMain;
 use HiroTeam\HiroCore\libs\fakeinventories\FakeInventoryMain;
+use HiroTeam\HiroCore\Loader;
 use pocketmine\event\Listener;
 use pocketmine\event\server\DataPacketReceiveEvent;
 use pocketmine\network\mcpe\protocol\ContainerClosePacket;
@@ -24,7 +24,7 @@ class DataPacketReceiveListener implements Listener
         $packet = $e->getPacket();
         if ($packet instanceof ContainerClosePacket) {
             if (($fakeInventory = FakeInventoryMain::getInstance()->getFakeInventoryManager()->getInventory($player->getName())) !== null) {
-                HiroCoreMain::getInstance()->getScheduler()->scheduleTask(new ClosureTask(function () use ($player, $fakeInventory) : void {
+                Loader::getInstance()->getScheduler()->scheduleTask(new ClosureTask(function () use ($player, $fakeInventory) : void {
                     if ($fakeInventory->hasChanged() && $fakeInventory->isClosed()) {
                         $fakeInventory->nextInventory->openFor([$player]);
                     }
