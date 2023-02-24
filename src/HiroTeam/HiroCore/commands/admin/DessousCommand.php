@@ -12,7 +12,7 @@ class DessousCommand extends BaseCommand implements IMustIG
 {
     public function __construct()
     {
-        parent::__construct('dessous', "");
+        parent::__construct('dessous', "COMMAND_DESCRIPTION_DESSOUS");
         $this->setDescription("Voir l'id et meta du bloc en dessous");
         $this->setPermission('admin');
     }

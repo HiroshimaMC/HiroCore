@@ -2,6 +2,7 @@
 
 namespace HiroTeam\HiroCore\api;
 
+use HiroTeam\HiroCore\Loader;
 use pocketmine\world\Position;
 use pocketmine\promise\{Promise, PromiseResolver};
 use pocketmine\Server;
@@ -18,6 +19,7 @@ class FactionAPI {
 	public const MAX_PLAYERS = 5;
 	public const MAX_HOME = 1;
 	public const MAX_CLAIMS = 1;
+	public const MAX_ALLIES = 3;
 
 	public const RANK_MEMBER = "MEMBER";
 	public const RANK_OFFICER = "OFFICER";
@@ -80,8 +82,6 @@ class FactionAPI {
 					RankAPI::updatePlayerNametag($player);
 					return;
 				}
-
-				new SubmitQueryMysql("UPDATE players SET faction_name=NULL, faction_rank=NULL WHERE xuid LIKE '" . $player->getXuid() . "';");
 			}, fn() => null);
 	}
 
@@ -90,9 +90,10 @@ class FactionAPI {
 	 */
 	public static function getNumberOfFactions(): Promise {
 		$promise = new PromiseResolver();
-		new FindOneMysql("SELECT COUNT(*) AS count FROM factions;", function (array $result) use ($promise) {
-			$promise->resolve((int)$result["count"]);
-		});
+        $mysql = Loader::getInstance()->getMysql();
+        $mysql->executeSelect('faction.count', [], function (array $rows) use ($promise){
+            $promise->resolve((int)$rows[0]["count"]);
+        });
 		return $promise->getPromise();
 	}
 
@@ -103,10 +104,12 @@ class FactionAPI {
 	public static function getTopFactionPerPage(int $page): Promise {
 		$promise = new PromiseResolver();
 		$page = ($page - 1) * FTopCommand::RECORD_PER_PAGE;
-		$page = $page < 0 ? 0 : $page;
-		new FindManyMysql("SELECT * FROM factions ORDER BY power DESC LIMIT " . $page . ", 10;", function (array $result) use ($promise) {
-			$promise->resolve($result);
-		});
+		$page = max($page, 0);
+
+        $mysql = Loader::getInstance()->getMysql();
+        $mysql->executeSelect('faction.get.topList', ['page' => $page], function (array $rows) use ($promise){
+            $promise->resolve($rows);
+        });
 		return $promise->getPromise();
 	}
 
@@ -119,32 +122,23 @@ class FactionAPI {
 		$player->setFactionName($factionName);
 		$player->setFactionRank($factionRank);
 		RankAPI::updatePlayerNametag($player);
-		new SubmitQueryMysql("UPDATE players SET faction_name='" . $factionName . "', faction_rank='" . $factionRank . "' WHERE xuid LIKE '" . $player->getXuid() . "';");
+        $mysql = Loader::getInstance()->getMysql();
+        $mysql->executeGeneric('player.faction.update', [
+            'factionName' => $factionName,
+            'factionRank' => $factionRank,
+            'xuid' => $player->getXuid()
+        ]);
 	}
 
 	public static function updatePlayerFactionByXuid(string $xuid, ?string $factionName, ?string $factionRank): void {
-		new SubmitQueryMysql("UPDATE players SET faction_name='" . $factionName . "', faction_rank='" . $factionRank . "' WHERE xuid LIKE '" . $xuid . "';");
+        $mysql = Loader::getInstance()->getMysql();
+        $mysql->executeGeneric('player.faction.update', [
+            'factionName' => $factionName,
+            'factionRank' => $factionRank,
+            'xuid' => $xuid
+        ]);
 	}
 
-	/**
-	 * @param string $factionName
-	 * @param string $username
-	 */
-	public static function removePlayerFromFaction(string $factionName, string $username): void {
-		self::getFactionMembers($factionName)->onCompletion(function (?array $members) use ($username) {
-			$members = $members ?? [];
-			foreach ($members as $member) {
-				if ($member["username"] === $username) {
-					unset($members[array_search($member, $members, true)]);
-					$list = array_map(function (array $member) {
-						return $member["username"];
-					}, $members);
-					new SubmitQueryMysql("UPDATE factions SET members='" . self::arrayToString($list) . "';");
-					return;
-				}
-			}
-		}, fn() => null);
-	}
 
 	/**
 	 * @param HiPlayer $player
@@ -162,16 +156,25 @@ class FactionAPI {
 				$player->sendTranslateMessage("FACTION_NAME_INVALID");
 				return;
 			}
-
-			$members = self::arrayToString([$player->getName()]);
-			new SubmitQueryMysql("INSERT INTO factions VALUES ('" . $factionName . "', '" . $members . "', NULL,'" . self::DEFAULT_POWER . "', 0, 0, NULL, '" . self::MAX_PLAYERS . "', '" . self::MAX_HOME . "','" . self::MAX_CLAIMS . "', '" . date("Y-m-d H:i:s") . "');");
-
-			$player->sendTranslateMessage("FACTION_CREATED", ["name" => $factionName]);
-			$player->setFactionName($factionName);
-			$player->setFactionRank(self::RANK_LEADER);
-			RankAPI::updatePlayerNametag($player);
-
-			new SubmitQueryMysql("UPDATE players SET faction_name='" . $factionName . "', faction_rank='" . self::RANK_LEADER . "' WHERE xuid LIKE '" . $player->getXuid() . "';");
+            $mysql = Loader::getInstance()->getMysql();
+            $mysql->executeInsert('faction.add', [
+                'name' => $factionName,
+                'power' => self::DEFAULT_POWER,
+                'maxAllies' => self::MAX_ALLIES,
+                'maxPlayers' => self::MAX_PLAYERS,
+                'maxHomes' => self::MAX_HOME,
+                'maxClaims' => self::MAX_CLAIMS
+            ], function () use ($mysql, $player, $factionName){
+                $mysql->executeGeneric('player.faction.update', [
+                    'xuid' => $player->getXuid(),
+                    'factionName' => $factionName,
+                    'factionRank' => self::RANK_LEADER
+                ]);
+                $player->sendTranslateMessage("FACTION_CREATED", ["name" => $factionName]);
+                $player->setFactionName($factionName);
+                $player->setFactionRank(self::RANK_LEADER);
+                RankAPI::updatePlayerNametag($player);
+            });
 		}, fn() => null);
 	}
 
@@ -179,8 +182,9 @@ class FactionAPI {
 	 * @param string $factionName
 	 */
 	public static function deleteFaction(string $factionName): void {
-		new SubmitQueryMysql("DELETE FROM factions WHERE name LIKE '" . $factionName . "';");
-		new SubmitQueryMysql("UPDATE players SET faction_name=NULL, faction_rank=NULL WHERE faction_name LIKE '" . $factionName . "';");
+        $mysql = Loader::getInstance()->getMysql();
+        $mysql->executeGeneric('faction.delete', ['factionName' => $factionName]);
+        $mysql->executeGeneric('player.faction.delete');
 	}
 
 	/**
@@ -189,11 +193,10 @@ class FactionAPI {
 	 */
 	public static function factionExists(string $factionName): Promise {
 		$promise = new PromiseResolver();
-
-		new FindOneMysql("SELECT * FROM factions WHERE name LIKE '$factionName';", function (?array $result) use ($promise): void {
-			$promise->resolve(!empty($result));
-		});
-
+        $mysql = Loader::getInstance()->getMysql();
+        $mysql->executeSelect('faction.getByName', ['factionName' => $factionName], function (array $rows) use ($promise){
+            $promise->resolve(!empty($rows));
+        });
 		return $promise->getPromise();
 	}
 
@@ -203,11 +206,10 @@ class FactionAPI {
 	 */
 	public static function getFaction(string $factionName): Promise {
 		$promise = new PromiseResolver();
-
-		new FindOneMysql("SELECT * FROM factions WHERE name LIKE '$factionName';", function (?array $result) use ($promise): void {
-			$promise->resolve($result);
-		});
-
+        $mysql = Loader::getInstance()->getMysql();
+        $mysql->executeSelect('faction.getByName', ['factionName' => $factionName], function (array $rows) use ($promise){
+            $promise->resolve($rows ? $rows[0] : null);
+        });
 		return $promise->getPromise();
 	}
 
@@ -216,12 +218,12 @@ class FactionAPI {
 	 * @return Promise
 	 */
 	public static function getFactionMembers(string $factionName): Promise {
-		$promise = new PromiseResolver();
 
-		new FindManyMysql("SELECT username, faction_rank FROM players WHERE faction_name LIKE '$factionName';", function (array $results) use ($promise): void {
-			$promise->resolve($results);
-		});
-
+        $mysql = Loader::getInstance()->getMysql();
+        $promise = new PromiseResolver();
+        $mysql->executeSelect('faction.get.factionMembers', ['factionName' => $factionName], function(array $rows) use ($promise) {
+            $promise->resolve($rows);
+        });
 		return $promise->getPromise();
 	}
 
@@ -229,15 +231,6 @@ class FactionAPI {
 	 * @param HiPlayer $player
 	 */
 	public static function leaveFaction(HiPlayer $player): void {
-		$factionName = $player->getFactionName();
-		self::getFaction($factionName)->onCompletion(function (?array $faction) use ($player, $factionName) {
-			if ($faction) {
-				$members = self::stringToArray($faction["members"]);
-				unset($members[array_search($player->getName(), $members, true)]);
-				$members = self::arrayToString($members);
-				new SubmitQueryMysql("UPDATE factions SET members='" . $members . "' WHERE name LIKE '" . $factionName . "';");
-			}
-		}, fn() => null);
 		self::updatePlayerFaction($player, null, null);
 	}
 
@@ -276,8 +269,6 @@ class FactionAPI {
 
 		$player->sendTranslateMessage("FACTION_INVITATION_ACCEPTED", ["faction" => $faction["name"]]);
 		self::updatePlayerFaction($player, $faction["name"], self::RANK_MEMBER);
-		$members[] = $player->getName();
-		new SubmitQueryMysql("UPDATE factions SET members='" . self::arrayToString($members) . "' WHERE name LIKE '" . $faction["name"] . "';");
 		self::clearPlayerInvitation($player);
 	}
 

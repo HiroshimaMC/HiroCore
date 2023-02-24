@@ -115,7 +115,7 @@ abstract class BaseCommand extends Command implements IArgumentable, IRunnable, 
 	}
 
 	final public function execute(CommandSender $sender, string $usedAlias, array $args) {
-		$args = array_map("strtolower", $args);
+		//$args = array_map("strtolower", $args);
 		$this->currentSender = $sender;
 		if (!$this->testPermissionSilent($sender)) {
 			return;

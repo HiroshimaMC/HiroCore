@@ -44,7 +44,6 @@ class FKickCommand extends BaseSubCommand implements IMustIG, InFaction {
                 }
 
                 FactionAPI::updatePlayerFactionByXuid($args["xuid"], null, null);
-                FactionAPI::removePlayerFromFaction($sender->getFactionName(), $target["username"]);
                 $sender->sendTranslateMessage("FACTION_PLAYER_WAS_KICKED", ["player" => $target["username"]]);
             }, fn() => null);
             return;
@@ -56,7 +55,6 @@ class FKickCommand extends BaseSubCommand implements IMustIG, InFaction {
         }
 
         FactionAPI::updatePlayerFaction($target, null, null);
-        FactionAPI::removePlayerFromFaction($sender->getFactionName(), $target->getName());
         $target->sendTranslateMessage("FACTION_YOU_WAS_KICKED", ["faction" => $sender->getFactionName()]);
         $sender->sendTranslateMessage("FACTION_PLAYER_WAS_KICKED", ["player" => $target->getName()]);
 	}

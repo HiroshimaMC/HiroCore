@@ -58,7 +58,11 @@ class RankAPI {
 		foreach ($player->getRank()->getPermissions() as $permission) $player->unsetBasePermission($permission);
 		self::setPlayerRank($player, $rankName);
 		$player->getNetworkSession()->syncAvailableCommands();
-		new SubmitQueryMysql("UPDATE players SET `rank`='" . $player->getRank()->getName() . "' WHERE xuid='" . $player->getXuid() . "';");
+        $mysql = Loader::getInstance()->getMysql();
+        $mysql->executeGeneric('player.rank.update', [
+            'rank' => $player->getRank()->getName(),
+            'xuid' => $player->getXuid()
+        ]);
 	}
 
 	/**

@@ -42,7 +42,7 @@ class FInfoCommand extends BaseSubCommand {
 			FactionAPI::getFactionMembers($factionName)->onCompletion(function (array $results) use ($sender, $faction, $factionName) {
 				$members = array_map(function (array $result) {
 					return [
-						"stars" => FactionAPI::rankToStars($result["faction_rank"]),
+						"stars" => FactionAPI::rankToStars($result["factionRank"]),
 						"username" => $result["username"],
 						"online" => (bool)Server::getInstance()->getPlayerExact($result["username"])
 					];
