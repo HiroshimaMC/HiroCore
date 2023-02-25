@@ -182,8 +182,16 @@ class HiPlayer extends Player implements BasePlayer {
 		$position = $this->getPosition();
 		$home = new Home($homeName, $position->x, $position->y, $position->z, $position->getWorld()->getFolderName());
 		$this->homes[] = $home;
-
-		new SubmitQuerySqlite("INSERT INTO homes VALUES (NULL, '" . $this->getXuid() . "','" . $this->getName() . "', '" . $home->getName() . "', '" . $home->getX() . "', '" . $home->getY() . "', '" . $home->getZ() . "', '" . $home->getWorld()->getDisplayName() . "');");
+        $mysql = Loader::getInstance()->getMysql();
+        $mysql->executeGeneric('player.home.add', [
+            'xuid' => $this->getXuid(),
+            'homeName' => $home->getName(),
+            'serverName' => Loader::SERVER_NAME,
+            'worldName' => $home->getWorld()->getFolderName(),
+            'x' => $home->getX(),
+            'y' => $home->getY(),
+            'z' => $home->getZ(),
+        ]);
 	}
 
 	/**
@@ -192,9 +200,13 @@ class HiPlayer extends Player implements BasePlayer {
 	public function delHome(string $homeName): void {
 		$home = $this->getHome($homeName);
 		if (is_null($home)) return;
-
 		unset($this->homes[array_search($home, $this->homes, true)]);
-		new SubmitQuerySqlite("DELETE FROM homes WHERE xuid LIKE '" . $this->getXuid() . "' AND name LIKE '" . $home->getName() . "';");
+        $mysql = Loader::getInstance()->getMysql();
+        $mysql->executeGeneric('player.home.del', [
+            'playerName' => $this->getName(),
+            'homeName' => $home->getName(),
+            'serverName' => Loader::SERVER_NAME
+        ]);
 	}
 
 	/**

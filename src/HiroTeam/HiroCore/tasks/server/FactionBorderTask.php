@@ -35,7 +35,7 @@ class FactionBorderTask extends BaseTask {
 			for ($x = $minX; $x <= $maxX; $x += 0.5) {
 				for ($z = $minZ; $z <= $maxZ; $z += 0.5) {
 					if ($x === $minX || $x === $maxX || $z === $minZ || $z === $maxZ) {
-						$claim = FactionAPI::getClaim($player->getWorld()->getDisplayName(), $chunkX, $chunkZ);
+						$claim = FactionAPI::getClaim($player->getWorld()->getFolderName(), $chunkX, $chunkZ);
 						if ($claim) {
 							if ($player->isInFaction()) {
 								$color = self::getBorderColor(true, $claim["factionName"], $player->getFactionName());

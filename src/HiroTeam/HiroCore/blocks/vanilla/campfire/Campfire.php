@@ -144,7 +144,7 @@ class Campfire extends Transparent {
         if ($this->extinguished) {
             return false;
         }
-        if ($entity instanceof SplashPotion && $entity->getPotionType()->getDisplayName() == PotionType::WATER()->getDisplayName()) {
+        if ($entity instanceof SplashPotion && $entity->getPotionType()->getFolderName() == PotionType::WATER()->getFolderName()) {
             $this->extinguish();
             return true;
         } elseif ($entity instanceof Player && $entity->isSurvival()) {

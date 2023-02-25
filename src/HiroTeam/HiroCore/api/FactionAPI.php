@@ -41,29 +41,26 @@ class FactionAPI {
 	public static array $border_colors = ["Wilderness" => [255, 0, 180], "Own-Faction" => [0, 255, 0], "Allies" => [255, 255, 0], "Enemies" => [255, 0, 0]];
 
 	public static function init(): void {
-		new FindManySqlite("SELECT * FROM factions_claims", function (?array $claims) {
-			$claims = $claims ?? [];
-			foreach ($claims as $claim) self::$claims[] = [
-				"world" => $claim["world"],
-				"chunkX" => $claim["chunkX"],
-				"chunkZ" => $claim["chunkZ"],
-				"factionName" => $claim["faction"],
-			];
-		});
+        $mysql = Loader::getInstance()->getMysql();
+        $mysql->executeSelect('faction.claim.getAll', ['serverName' => Loader::SERVER_NAME], function (array $results) {
+            foreach ($results as $claim) self::$claims[] = [
+                "world" => $claim["world"],
+                "chunkX" => $claim["chunkX"],
+                "chunkZ" => $claim["chunkZ"],
+                "factionName" => $claim["faction"],
+            ];
+        });
+        $mysql->executeSelect('faction.home.getAll', ['serverName' => Loader::SERVER_NAME], function (array $results) {
+            foreach ($results as $data) {
+                if (!Server::getInstance()->getWorldManager()->loadWorld($data["worldName"])) {
+                    //new SubmitQuerySqlite("DELETE FROM factions_homes WHERE worldName = '" . $data["worldName"] . "';");
+                    continue;
+                }
 
-		new FindManySqlite("SELECT * FROM factions_homes", function (?array $rows) {
-			if (is_null($rows)) return;
-
-			foreach ($rows as $data) {
-				if (!Server::getInstance()->getWorldManager()->loadWorld($data["worldName"])) {
-					new SubmitQuerySqlite("DELETE FROM factions_homes WHERE worldName = '" . $data["worldName"] . "';");
-					continue;
-				}
-
-				if (!isset(self::$homes[$data["faction"]])) self::$homes[$data["faction"]] = [];
-				self::$homes[$data["faction"]][] = new FHome($data["name"], $data["x"], $data["y"], $data["z"], $data["worldName"]);
-			}
-		});
+                if (!isset(self::$homes[$data["faction"]])) self::$homes[$data["faction"]] = [];
+                self::$homes[$data["faction"]][] = new FHome($data["name"], $data["x"], $data["y"], $data["z"], $data["worldName"]);
+            }
+        });
 	}
 
 	/**
@@ -312,13 +309,19 @@ class FactionAPI {
 	 */
 	public static function addClaim(HiPlayer $player, int $chunkX, int $chunkZ): void {
 		self::$claims[] = [
-			"world" => $player->getWorld()->getDisplayName(),
+			"world" => $player->getWorld()->getFolderName(),
 			"chunkX" => $chunkX,
 			"chunkZ" => $chunkZ,
 			"factionName" => $player->getFactionName()
 		];
-
-		new SubmitQuerySqlite("INSERT INTO factions_claims VALUES (NULL, '" . $player->getFactionName() . "', '" . $chunkX . "', '" . $chunkZ . "', '" . $player->getWorld()->getDisplayName() . "');");
+        $mysql = Loader::getInstance()->getMysql();
+        $mysql->executeGeneric('faction.claim.add', [
+            'serverName' => Loader::SERVER_NAME,
+            'faction' => $player->getFactionName(),
+            'worldName' => $player->getWorld()->getFolderName(),
+            'chunkX' => $chunkX,
+            'chunkZ' => $chunkZ
+            ]);
 	}
 
 	/**
@@ -333,7 +336,13 @@ class FactionAPI {
 				break;
 			}
 		}
-		new SubmitQuerySqlite("DELETE FROM factions_claims WHERE chunkX='" . $chunkX . "' AND chunkZ='" . $chunkZ . "' AND faction='" . $player->getFactionName() . "';");
+        $mysql = Loader::getInstance()->getMysql();
+        $mysql->executeGeneric('faction.claim.del', [
+            'serverName' => Loader::SERVER_NAME,
+            'faction' => $player->getFactionName(),
+            'chunkX' => $chunkX,
+            'chunkZ' => $chunkZ
+        ]);
 	}
 
 	/**
@@ -407,8 +416,17 @@ class FactionAPI {
 	 */
 	public static function setHome(string $faction, string $home, Position $position): void {
 		if (!isset(self::$homes[$faction])) self::$homes[$faction] = [];
-		self::$homes[$faction][] = new FHome($home, $position->getX(), $position->getY(), $position->getZ(), $position->getWorld()->getDisplayName());
-		new SubmitQuerySqlite("INSERT INTO factions_homes VALUES (NULL, '" . $faction . "', '" . $home . "', '" . $position->getX() . "', '" . $position->getY() . "', '" . $position->getZ() . "', '" . $position->getWorld()->getDisplayName() . "');");
+		self::$homes[$faction][] = new FHome($home, $position->getX(), $position->getY(), $position->getZ(), $position->getWorld()->getFolderName());
+        $mysql = Loader::getInstance()->getMysql();
+        $mysql->executeGeneric('faction.home.add', [
+            'serverName' => Loader::SERVER_NAME,
+            'factionName' => $faction,
+            'name' => $home,
+            'worldName' => $position->getWorld()->getFolderName(),
+            'x' => $position->getX(),
+            'y' => $position->getY(),
+            'z' => $position->getZ(),
+        ]);
 	}
 
 	/**
@@ -424,7 +442,12 @@ class FactionAPI {
 				break;
 			}
 		}
-		new SubmitQuerySqlite("DELETE FROM factions_homes WHERE faction='" . $faction . "' AND name='" . $home . "';");
+        $mysql = Loader::getInstance()->getMysql();
+        $mysql->executeGeneric('faction.home.del', [
+            'serverName' => Loader::SERVER_NAME,
+            'faction' => $faction,
+            'home' => $home
+        ]);
 	}
 
 
@@ -444,11 +467,6 @@ class FactionAPI {
         //todo ally system
         self::sendFactionMessage($sender, $message);
 
-		//Endpoint::getInstance()->send()->toServerType(HiroCoreMain::getInstance()->getType(), RequestIds::SEND_MESSAGE_TO_ALLIES, [
-		//	"message" => $message,
-		//	"faction" => $faction,
-		//	"allies" => $allies
-		//]);
 	}
 
 	/**

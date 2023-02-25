@@ -3,6 +3,7 @@
 namespace HiroTeam\HiroCore\api;
 
 use Closure;
+use HiroTeam\HiroCore\Loader;
 use pocketmine\Server;
 use HiroTeam\HiroCore\player\instances\home\Home;
 use HiroTeam\HiroCore\player\HiPlayer;
@@ -15,21 +16,18 @@ class HomeAPI {
 	 * @param HiPlayer $player
 	 */
 	public static function setDefaultData(HiPlayer $player): void {
-		new FindManySqlite("SELECT * FROM homes WHERE xuid LIKE '" . $player->getXuid() . "';", function (?array $rows) use ($player) {
-			if (is_null($rows)) return;
-
-			$homes = [];
-			foreach ($rows as $data) {
-				if (!Server::getInstance()->getWorldManager()->loadWorld($data["worldName"])) {
-					new SubmitQuerySqlite("DELETE FROM homes WHERE xuid LIKE '" . $player->getXuid() . "' AND name LIKE '" . $data["name"] . "';");
-					continue;
-				}
-
-				$homes[] = new Home($data["name"], $data["x"], $data["y"], $data["z"], $data["worldName"]);
-			}
-
-			$player->setHomes($homes);
-		});
+        $mysql = Loader::getInstance()->getMysql();
+        $mysql->executeSelect('player.home.getAllByPlayer', ['playerName' => $player->getName()], function (array $results) use ($player){
+            $homes = [];
+            foreach ($results as $data) {
+                if (!Server::getInstance()->getWorldManager()->loadWorld($data["worldName"])) {
+                    //new SubmitQuerySqlite("DELETE FROM homes WHERE xuid LIKE '" . $player->getXuid() . "' AND name LIKE '" . $data["name"] . "';");
+                    continue;
+                }
+                $homes[] = new Home($data["name"], $data["x"], $data["y"], $data["z"], $data["worldName"]);
+            }
+            $player->setHomes($homes);
+        });
 	}
 
 	/**
@@ -37,24 +35,22 @@ class HomeAPI {
 	 * @param Closure $closure
 	 */
 	public static function getPlayerHomes(string $username, Closure $closure): void {
-		new FindManySqlite("SELECT * FROM homes WHERE username LIKE '$username';", function (?array $rows) use ($closure, $username) {
-			if (is_null($rows)) {
-				$closure([]);
-				return;
-			}
-
-			$homes = [];
-			foreach ($rows as $data) {
-				if (!Server::getInstance()->getWorldManager()->loadWorld($data["worldName"])) {
-					new SubmitQuerySqlite("DELETE FROM homes WHERE username LIKE '" . $username . "' AND name LIKE '" . $data["name"] . "';");
-					continue;
-				}
-
-				$homes[] = new Home($data["name"], $data["x"], $data["y"], $data["z"], $data["worldName"]);
-			}
-
-			$closure($homes);
-		});
+        $mysql = Loader::getInstance()->getMysql();
+        $mysql->executeSelect('player.home.getAllByPlayer', ['playerName' => $username], function ($results) use ($closure, $username){
+            if (empty($results)){
+                $closure([]);
+                return;
+            }
+            $homes = [];
+            foreach ($results as $data) {
+                if (!Server::getInstance()->getWorldManager()->loadWorld($data["worldName"])) {
+                    //new SubmitQuerySqlite("DELETE FROM homes WHERE username LIKE '" . $username . "' AND name LIKE '" . $data["name"] . "';");
+                    continue;
+                }
+                $homes[] = new Home($data["name"], $data["x"], $data["y"], $data["z"], $data["worldName"]);
+            }
+            $closure($homes);
+        });
 	}
 
 	/**
@@ -63,20 +59,22 @@ class HomeAPI {
 	 * @param Closure $closure
 	 */
 	public static function getPlayerHome(string $username, string $home, Closure $closure): void {
-		new FindManySqlite("SELECT * FROM homes WHERE username LIKE '$username' AND name LIKE '$home'", function (?array $rows) use ($closure, $username) {
-			if (is_null($rows)) {
-				$closure(null);
-				return;
-			}
-
-			if (!Server::getInstance()->getWorldManager()->loadWorld($rows["worldName"])) {
-				new SubmitQuerySqlite("DELETE FROM homes WHERE username LIKE '" . $username . "' AND name LIKE '" . $rows["name"] . "';");
-				$closure(null);
-				return;
-			}
-
-			$closure(new Home($rows["name"], $rows["x"], $rows["y"], $rows["z"], $rows["worldName"]));
-		});
+        $mysql = Loader::getInstance()->getMysql();
+        $mysql->executeSelect('player.home.get', ['homeName' => $home, 'playerName' => $username],
+            function (array $results) use ($closure, $username){
+                if (empty($results)){
+                    $closure(null);
+                    return;
+                }
+                $row = $results[0];
+                if (!Server::getInstance()->getWorldManager()->loadWorld($row["worldName"])) {
+                   // new SubmitQuerySqlite("DELETE FROM homes WHERE username LIKE '" . $username . "' AND name LIKE '" . $row["name"] . "';");
+                    $closure(null);
+                    return;
+                }
+                $closure(new Home($row["name"], $row["x"], $row["y"], $row["z"], $row["worldName"]));
+            }
+        );
 	}
 
 	/**
@@ -84,6 +82,11 @@ class HomeAPI {
 	 * @param string $home
 	 */
 	public static function deletePlayerHome(string $username, string $home): void {
-		new SubmitQuerySqlite("DELETE FROM homes WHERE username LIKE '" . $username . "' AND name LIKE '" . $home . "';");
+        $mysql = Loader::getInstance()->getMysql();
+        $mysql->executeGeneric('player.home.del', [
+            'playerName' => $username,
+            'homeName' => $home,
+            'serverName' => Loader::SERVER_NAME
+        ]);
 	}
 }

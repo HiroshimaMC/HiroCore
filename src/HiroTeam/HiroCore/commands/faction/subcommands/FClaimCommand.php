@@ -34,7 +34,7 @@ class FClaimCommand extends BaseSubCommand implements IMustIG, InFaction {
 			$chunk = $sender->getWorld()->getChunk($chunkX, $chunkZ);
 			if (!$chunk instanceof Chunk) return;
 
-			$actualClaim = FactionAPI::getClaim($sender->getWorld()->getDisplayName(), $chunkX, $chunkZ);
+			$actualClaim = FactionAPI::getClaim($sender->getWorld()->getFolderName(), $chunkX, $chunkZ);
 			if ($actualClaim) {
 				$sender->sendTranslateMessage("FACTION_CLAIM_ALREADY_CLAIMED", ["faction" => $actualClaim["factionName"]]);
 				return;

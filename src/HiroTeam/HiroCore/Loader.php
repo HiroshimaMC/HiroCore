@@ -128,7 +128,6 @@ class Loader extends PluginBase
         @mkdir(PATH::join($this->getDataFolder(), 'databases'));
         $this->saveResource("ranks.yml", true);
         $this->saveResource("jobs.yml", true);
-        $this->saveResource("endpoint.yml", true);
         $this->saveResource("box.yml", true);
         $this->saveResource("kit.yml", true);
         $this->saveResource("badwords.json", true);
@@ -141,13 +140,14 @@ class Loader extends PluginBase
         $this->db = libasynql::create($this, $this->getConfig()->get('database'), [
             "mysql" => "mysql.sql"
         ]);
-        $this->db->executeGeneric("init.factions");
-        $this->db->executeGeneric("init.allies");
-        $this->db->executeGeneric("init.players");
-        $this->db->executeGeneric("init.players.ip");
+        $this->db->executeGeneric("init.faction");
+        $this->db->executeGeneric("init.faction.ally");
+        $this->db->executeGeneric("init.faction.claim");
+        $this->db->executeGeneric("init.faction.home");
+        $this->db->executeGeneric("init.player");
+        $this->db->executeGeneric("init.player.ip");
+        $this->db->executeGeneric("init.player.home");
         $this->db->waitAll();
-        SQL::init();
-
         TileManager::init();
         TranslateAPI::init();
         RankAPI::init();

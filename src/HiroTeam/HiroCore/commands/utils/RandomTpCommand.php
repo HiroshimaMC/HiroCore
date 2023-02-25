@@ -37,7 +37,7 @@ class RandomTpCommand extends BaseCommand implements IMustIG {
 			}
 		}
 		$level = $sender->getWorld();
-		if (!in_array($level->getDisplayName(), self::RTP_WORLD)) {
+		if (!in_array($level->getFolderName(), self::RTP_WORLD)) {
 			$sender->sendTranslateMessage("RTP_NOT_ALLOWED");
 			return;
 		}
