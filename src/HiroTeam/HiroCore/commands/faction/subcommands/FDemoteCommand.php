@@ -41,16 +41,27 @@ class FDemoteCommand extends BaseSubCommand implements IMustIG, InFaction {
 				return;
 			}
 
-			$members = FactionAPI::stringToArray($faction["members"]);
-			if (!in_array($target->getName(), $members)) {
-				$sender->sendTranslateMessage("FACTION_PLAYER_NOT_IN_YOUR_FACTION", ["player" => $args["player"]]);
-				return;
-			}
 
-			FactionAPI::updatePlayerFaction($target, $target->getFactionName(), FactionAPI::RANK_MEMBER);
+            $factionMembersPromise = FactionAPI::getFactionMembers($faction['name']);
+            $factionMembersPromise->onCompletion(function (array $results) use ($sender, $target, $args){
+                $members = array_map(function(array $member) {
+                    return $member['username'];
+                }, $results);
+                if (!in_array($target->getName(), $members)) {
+                    $sender->sendTranslateMessage("FACTION_PLAYER_NOT_IN_YOUR_FACTION", ["player" => $args["player"]]);
+                    return;
+                }
 
-			$sender->sendTranslateMessage("FACTION_DEMOTE_SUCCESS", ["player" => $target->getName()]);
-			$target->sendTranslateMessage("FACTION_HAVE_BEEN_DEMOTED");
+                if (!in_array($target->getName(), $members)) {
+                    $sender->sendTranslateMessage("FACTION_PLAYER_NOT_IN_YOUR_FACTION", ["player" => $args["player"]]);
+                    return;
+                }
+
+                FactionAPI::updatePlayerFaction($target, $target->getFactionName(), FactionAPI::RANK_MEMBER);
+
+                $sender->sendTranslateMessage("FACTION_DEMOTE_SUCCESS", ["player" => $target->getName()]);
+                $target->sendTranslateMessage("FACTION_HAVE_BEEN_DEMOTED");
+            }, fn() => null);
 		}, fn() => null);
 	}
 

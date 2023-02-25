@@ -41,16 +41,21 @@ class FPromoteCommand extends BaseSubCommand implements IMustIG, InFaction {
 				return;
 			}
 
-			$members = FactionAPI::stringToArray($faction["members"]);
-			if (!in_array($target->getName(), $members)) {
-				$sender->sendTranslateMessage("FACTION_PLAYER_NOT_IN_YOUR_FACTION", ["player" => $args["player"]]);
-				return;
-			}
+            $factionMembersPromise = FactionAPI::getFactionMembers($faction['name']);
+            $factionMembersPromise->onCompletion(function (array $results) use ($sender, $target, $args){
+                $members = array_map(function(array $member) {
+                    return $member['username'];
+                }, $results);
+                if (!in_array($target->getName(), $members)) {
+                    $sender->sendTranslateMessage("FACTION_PLAYER_NOT_IN_YOUR_FACTION", ["player" => $args["player"]]);
+                    return;
+                }
 
-			FactionAPI::updatePlayerFaction($target, $target->getFactionName(), FactionAPI::RANK_OFFICER);
+                FactionAPI::updatePlayerFaction($target, $target->getFactionName(), FactionAPI::RANK_OFFICER);
 
-			$sender->sendTranslateMessage("FACTION_PROMOTE_SUCCESS", ["player" => $target->getName()]);
-			$target->sendTranslateMessage("FACTION_HAVE_BEEN_PROMOTED");
+                $sender->sendTranslateMessage("FACTION_PROMOTE_SUCCESS", ["player" => $target->getName()]);
+                $target->sendTranslateMessage("FACTION_HAVE_BEEN_PROMOTED");
+            }, fn() => null);
 		}, fn() => null);
 	}
 

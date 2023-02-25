@@ -20,7 +20,7 @@ class FDelCommand extends BaseSubCommand implements InFaction, IMustIG {
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args): void {
 		/** @var HiPlayer $sender */
 		if ($sender->getFactionRank() !== FactionAPI::RANK_LEADER) {
-			$sender->sendMessage("FACTION_MUST_BE_LEADER");
+			$sender->sendTranslateMessage("FACTION_MUST_BE_LEADER");
 			return;
 		}
 

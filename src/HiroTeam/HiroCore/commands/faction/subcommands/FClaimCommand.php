@@ -41,7 +41,7 @@ class FClaimCommand extends BaseSubCommand implements IMustIG, InFaction {
 			}
 
 
-			$maxClaims = (int)$faction["max_claims"];
+			$maxClaims = (int)$faction["maxClaims"];
 			$numberOfClaims = count(FactionAPI::getFactionClaims($sender->getFactionName()));
 			if ($numberOfClaims >= $maxClaims) {
 				$sender->sendTranslateMessage("FACTION_MAX_CLAIMS_REACH", ["count" => $maxClaims]);

@@ -20,16 +20,25 @@ class FInviteCommand extends BaseSubCommand implements IMustIG, InFaction {
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args): void {
 		/** @var HiPlayer $sender */
 		if ($sender->getFactionRank() !== FactionAPI::RANK_LEADER && $sender->getFactionRank() !== FactionAPI::RANK_OFFICER) {
-			$sender->sendMessage("FACTION_MUST_BE_LEADER_OR_OFFICER");
+			$sender->sendTranslateMessage("FACTION_MUST_BE_LEADER_OR_OFFICER");
 			return;
 		}
 
 		if ($sender->getName() === $args["player"]) {
-			$sender->sendMessage("FACTION_CANNOT_INVITE_YOURSELF");
+			$sender->sendTranslateMessage("FACTION_CANNOT_INVITE_YOURSELF");
 			return;
 		}
-
-		FactionAPI::sendInvitation($sender, $args["player"]);
+        FactionAPI::getFaction($sender->getFactionName())->onCompletion(function (?array $faction) use ($sender, $args){
+            $maxPlayer = $faction['maxPlayers'];
+            FactionAPI::getFactionMembers($faction['name'])->onCompletion(function ($results) use ($maxPlayer, $sender, $args){
+                $numberOfMembers = count($results);
+                if ($numberOfMembers >= $maxPlayer) {
+                    $sender->sendTranslateMessage("FACTION_MEMBER_LIMIT_REACHED", ["limit" => $maxPlayer]);
+                    return;
+                }
+                FactionAPI::sendInvitation($sender, $args["player"]);
+            }, fn() => null);
+        }, fn() => null);
 	}
 
 	protected function prepare(): void {

@@ -20,7 +20,7 @@ class FSetHomeCommand extends BaseSubCommand implements IMustIG, InFaction {
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args): void {
 		/** @var HiPlayer $sender */
 		if ($sender->getFactionRank() !== FactionAPI::RANK_LEADER) {
-			$sender->sendMessage("FACTION_MUST_BE_LEADER");
+			$sender->sendTranslateMessage("FACTION_MUST_BE_LEADER");
 			return;
 		}
 
@@ -42,7 +42,7 @@ class FSetHomeCommand extends BaseSubCommand implements IMustIG, InFaction {
 				return;
 			}
 
-			$homeLimit = $faction["max_homes"];
+			$homeLimit = $faction["maxHomes"];
 			if (count(FactionAPI::getHomes($sender->getFactionName())) >= $homeLimit) {
 				$sender->sendTranslateMessage("FACTION_HOME_LIMIT_REACHED", ["limit" => $homeLimit]);
 				return;

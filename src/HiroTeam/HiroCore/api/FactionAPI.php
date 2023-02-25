@@ -250,6 +250,8 @@ class FactionAPI {
 			return;
 		}
 
+
+
 		self::$invitations[$target->getXuid()] = ["faction" => $player->getFactionName(), "sender" => $player->getName(), "timeout" => time() + self::INVITATION_TIMEOUT];
 		$target->sendTranslateMessage("FACTION_INVITATION_RECEIVE", ["faction" => $player->getFactionName()]);
 		$player->sendTranslateMessage("FACTION_INVITATION_SENT", ["player" => $target->getName()]);
@@ -260,16 +262,17 @@ class FactionAPI {
 	 * @param array $faction
 	 */
 	public static function acceptInvitation(HiPlayer $player, array $faction): void {
-		$members = self::stringToArray($faction["members"]);
-		foreach ($members as $member) {
-			$target = Server::getInstance()->getPlayerByPrefix($member);
-			if (!$target instanceof HiPlayer) return;
-			$target->sendTranslateMessage("FACTION_PLAYER_JOIN", ["player" => $player->getName()]);
-		}
-
-		$player->sendTranslateMessage("FACTION_INVITATION_ACCEPTED", ["faction" => $faction["name"]]);
-		self::updatePlayerFaction($player, $faction["name"], self::RANK_MEMBER);
-		self::clearPlayerInvitation($player);
+        $factionMembersPromise = self::getFactionMembers($faction['name']);
+        $factionMembersPromise->onCompletion(function (array $results) use ($player, $faction) {
+            foreach ($results as $member) {
+                $target = Server::getInstance()->getPlayerByPrefix($member['username']);
+                if (!$target instanceof HiPlayer) return;
+                $target->sendTranslateMessage("FACTION_PLAYER_JOIN", ["player" => $player->getName()]);
+            }
+            $player->sendTranslateMessage("FACTION_INVITATION_ACCEPTED", ["faction" => $faction["name"]]);
+            self::updatePlayerFaction($player, $faction["name"], self::RANK_MEMBER);
+            self::clearPlayerInvitation($player);
+        }, fn() => null);
 	}
 
 	/**
@@ -458,21 +461,5 @@ class FactionAPI {
 			self::RANK_OFFICER => "*",
 			default => "",
 		};
-	}
-
-	/**
-	 * @param array $members
-	 * @return string
-	 */
-	public static function arrayToString(array $members): string {
-		return implode(",", $members);
-	}
-
-	/**
-	 * @param string $members
-	 * @return array
-	 */
-	public static function stringToArray(string $members): array {
-		return explode(",", $members);
 	}
 }
