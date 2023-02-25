@@ -30,7 +30,11 @@ class FactionAPI {
 	/** @var array<string, FHome[]> */
 	private static array $homes = [];
 
+    private static array $allies = [];
+
 	private static array $invitations = [];
+
+	private static array $allyRequest = [];
 
 	public static array $chats = [];
 
@@ -60,6 +64,10 @@ class FactionAPI {
                 if (!isset(self::$homes[$data["faction"]])) self::$homes[$data["faction"]] = [];
                 self::$homes[$data["faction"]][] = new FHome($data["name"], $data["x"], $data["y"], $data["z"], $data["worldName"]);
             }
+        });
+
+        $mysql->executeSelect('faction.ally.getAll', [], function(array $results){
+            self::$allies = $results;
         });
 	}
 
@@ -179,6 +187,11 @@ class FactionAPI {
 	 * @param string $factionName
 	 */
 	public static function deleteFaction(string $factionName): void {
+        foreach (self::$allies as $index => $ally){
+            if (in_array($factionName, [$ally['faction1'], $ally['faction2']])){
+                unset(self::$allies[$index]);
+            }
+        }
         $mysql = Loader::getInstance()->getMysql();
         $mysql->executeGeneric('faction.delete', ['factionName' => $factionName]);
         $mysql->executeGeneric('player.faction.delete');
@@ -451,8 +464,11 @@ class FactionAPI {
 	}
 
 
-	public static function sendFactionMessage(HiPlayer $sender, string $message): void
+	public static function sendFactionMessage(HiPlayer $sender, string $message , $allyChat = false): void
     {
+        if (!$allyChat){
+            $message = TranslateAPI::getTranslation($sender->getLang(), 'FACTION_CHAT_PREFIX') . ' ' . $message;
+        }
         self::getFactionMembers($sender->getFactionName())->onCompletion(function (?array $players) use ($sender, $message) {
             $players = $players ?? [];
             foreach ($players as $player) {
@@ -463,10 +479,22 @@ class FactionAPI {
         }, fn() => null);
 	}
 
-	public static function sendAlliesMessage(HiPlayer $sender, array $allies, string $message): void {
-        //todo ally system
-        self::sendFactionMessage($sender, $message);
-
+	public static function sendAlliesMessage(HiPlayer $sender, string $message): void {
+        $message = TranslateAPI::getTranslation($sender->getLang(), 'FACTION_ALLY_PREFIX') . ' ' . $message;
+        self::sendFactionMessage($sender, $message, true);
+        $senderFaction = $sender->getFactionName();
+        foreach (self::$allies as $ally){
+            if (in_array($senderFaction, [$ally['faction1'], $ally['faction2']])){
+                $targetFaction = $ally['faction1'] === $senderFaction ? $ally['faction2'] : $ally['faction1'];
+                self::getFactionMembers($targetFaction)->onCompletion(function ($members) use ($message){
+                    foreach ($members as $member) {
+                        $target = Server::getInstance()->getPlayerByPrefix($member['username']);
+                        if (!$target instanceof HiPlayer) return;
+                        $target->sendMessage($message);
+                    }
+                }, fn() => null);
+            }
+        }
 	}
 
 	/**
@@ -480,4 +508,85 @@ class FactionAPI {
 			default => "",
 		};
 	}
+
+    public static function sendAllyRequest(HiPlayer $player, HiPlayer $target){
+        self::$allyRequest[$target->getName()] = [
+            'senderFaction' => $player->getFactionName(),
+            'timeout' => time() + self::INVITATION_TIMEOUT
+        ];
+    }
+
+    public static function acceptAllyRequest(HiPlayer $player): bool{
+        $playerName = $player->getName();
+        if (!isset(self::$allyRequest[$playerName])) return false;
+        $request = self::$allyRequest[$playerName];
+        if ($request['timeout'] < time()) {
+            unset(self::$allyRequest[$playerName]);
+            return false;
+        }
+        $mysql = Loader::getInstance()->getMysql();
+        $newAlly = [
+            'faction1' => $player->getFactionName(),
+            'faction2' => $request['senderFaction'],
+        ];
+        $mysql->executeGeneric('faction.ally.add', $newAlly);
+        self::$allies[] = $newAlly;
+        self::getFactionMembers($newAlly['faction1'])->onCompletion(function($members) use ($newAlly){
+            foreach ($members as $member) {
+                $target = Server::getInstance()->getPlayerByPrefix($member['username']);
+                if (!$target instanceof HiPlayer) return;
+                $target->sendTranslateMessage("FACTION_ALLY_IS_CREATE", ["faction" => $newAlly['faction2']]);
+            }
+        }, fn() => null);
+        self::getFactionMembers($newAlly['faction2'])->onCompletion(function($members) use ($newAlly){
+            foreach ($members as $member) {
+                $target = Server::getInstance()->getPlayerByPrefix($member['username']);
+                if (!$target instanceof HiPlayer) return;
+                $target->sendTranslateMessage("FACTION_ALLY_IS_CREATE", ["faction" => $newAlly['faction1']]);
+            }
+        }, fn() => null);
+        return true;
+    }
+
+    public static function denyAllyRequest(HiPlayer $player): string{
+        unset(self::$allyRequest[$player->getName()]);
+    }
+
+    public static function removeAlly(HiPlayer $player, string $targetFaction): bool{
+        $senderFaction = $player->getFactionName();
+        foreach (self::$allies as $index => $ally){
+            $factions = [$ally['faction1'], $ally['faction2']];
+            if (in_array($senderFaction, $factions) && in_array($targetFaction, $factions)){
+                $mysql = Loader::getInstance()->getMysql();
+                $mysql->executeGeneric('faction.ally.del', $ally);
+                self::getFactionMembers($ally['faction1'])->onCompletion(function($members) use ($ally){
+                    foreach ($members as $member) {
+                        $target = Server::getInstance()->getPlayerByPrefix($member['username']);
+                        if (!$target instanceof HiPlayer) return;
+                        $target->sendTranslateMessage("FACTION_ALLY_IS_DEL", ["faction" => $ally['faction2']]);
+                    }
+                }, fn() => null);
+                self::getFactionMembers($ally['faction2'])->onCompletion(function($members) use ($ally){
+                    foreach ($members as $member) {
+                        $target = Server::getInstance()->getPlayerByPrefix($member['username']);
+                        if (!$target instanceof HiPlayer) return;
+                        $target->sendTranslateMessage("FACTION_ALLY_IS_DEL", ["faction" => $ally['faction1']]);
+                    }
+                }, fn() => null);
+                unset(self::$allies[$index]);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static function isAlly(string $faction1, string $faction2){
+        foreach (self::$allies as $ally){
+            $factions = [$ally['faction1'], $ally['faction2']];
+            if (in_array($faction1, $factions) && in_array($faction2, $factions)){
+                return true;
+            }
+        }
+        return false;
+    }
 }

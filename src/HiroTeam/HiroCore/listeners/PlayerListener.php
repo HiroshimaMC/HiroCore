@@ -104,7 +104,7 @@ class PlayerListener extends PluginListener
         if (isset(FactionAPI::$chats[$player->getXuid()])) {
             $chatMode = FactionAPI::$chats[$player->getXuid()];
             if ($chatMode === "faction") FactionAPI::sendFactionMessage($player, $event->getFormat());
-            if ($chatMode === "allies") FactionAPI::sendAlliesMessage($player, [], $event->getFormat());
+            if ($chatMode === "allies") FactionAPI::sendAlliesMessage($player, $event->getFormat());
             $event->cancel();
             return;
         }
@@ -209,6 +209,14 @@ class PlayerListener extends PluginListener
         $damager = $event->getDamager();
         $victim = $event->getEntity();
         if ($damager instanceof HiPlayer && $victim instanceof HiPlayer) {
+            if ($damager->getFactionName() === $victim->getFactionName()){
+                $event->cancel();
+                return;
+            }
+            if (FactionAPI::isAlly($damager->getFactionName(), $victim->getFactionName())){
+                $event->cancel();
+                return;
+            }
             $event->setKnockBack(0.42);
             $damager->setInCombat();
             $victim->setInCombat();
@@ -218,6 +226,7 @@ class PlayerListener extends PluginListener
             TranslateAPI::sendTranslatedTip($victim, "ON_COMBAT_TIP", [
                 'second' => 10
             ]);
+
         }
     }
 
@@ -371,6 +380,7 @@ class PlayerListener extends PluginListener
 
         TeleportAPI::getInstance()->denyRequest($player);
         TeleportAPI::getInstance()->removeLastPosition($player);
+        FactionAPI::denyAllyRequest($player);
     }
 
     public function onEat(PlayerItemConsumeEvent $event)

@@ -23,7 +23,9 @@ CREATE TABLE IF NOT EXISTS ally
     faction2 VARCHAR(255) NOT NULL,
     PRIMARY KEY (id),
     FOREIGN KEY (faction1) REFERENCES faction (name) ON DELETE CASCADE,
-    FOREIGN KEY (faction2) REFERENCES faction (name) ON DELETE CASCADE
+    FOREIGN KEY (faction2) REFERENCES faction (name) ON DELETE CASCADE,
+    CONSTRAINT allyUniqFaction1  UNIQUE (faction1, faction2),
+    CONSTRAINT allyUniqFaction2  UNIQUE (faction2, faction1)
 );
     -- #}
     -- #{ faction.home
@@ -196,6 +198,19 @@ VALUES (NULL, :factionName, :name, :x, :y, :z, :worldName, :serverName);
     -- #{   home.getAll
     -- #    :serverName string
 SELECT * FROM factionHome WHERE serverName = :serverName;
+    -- #}
+    -- #{   ally.getAll
+SELECT faction1, faction2 FROM ally;
+    -- #}
+    -- #{   ally.add
+    -- #    :faction1 string
+    -- #    :faction2 string
+INSERT INTO ally VALUES (NULL, :faction1, :faction2);
+    -- #}
+    -- #{   ally.del
+    -- #    :faction1 string
+    -- #    :faction2 string
+DELETE FROM ally WHERE faction1 = :factioN1 AND faction2 = :faction2;
     -- #}
 -- #}
 
