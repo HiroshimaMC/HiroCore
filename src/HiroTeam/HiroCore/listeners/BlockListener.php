@@ -2,6 +2,7 @@
 
 namespace HiroTeam\HiroCore\listeners;
 
+use HiroTeam\HiroCore\api\ChestRefillApi;
 use HiroTeam\HiroCore\Loader;
 use HiroTeam\HiroCore\player\HiPlayer;
 use HiroTeam\HiroCore\utils\ItemUtils;
@@ -47,8 +48,8 @@ class BlockListener extends PluginListener
         $blockId = $block->getId();
         $item = $event->getItem();
         $idMetaItem = $item->getId() . ":" . $item->getMeta();
+        $blockPosition = $block->getPosition();
         if (strval($blockId) === strval($this->cobbleBreakerConfig->get('block')) and $idMetaItem === $this->cobbleBreakerConfig->get('item')){
-            $blockPosition = $block->getPosition();
             $world = $player->getWorld();
             $world->addParticle($blockPosition, new BubbleParticle(), [$player]);
             $world->addSound($blockPosition, new EndermanTeleportSound(), [$player]);
@@ -58,6 +59,11 @@ class BlockListener extends PluginListener
             $player->giveItems(ItemUtils::itemDataDecode($line['item']));
             $player->getInventory()->removeItem($item->setCount(1));
             $player->sendTranslateMessage('RECEIVE_COBBLE_BREAKER_ITEM', ['description' => $line['description']]);
+        }
+        if ($blockId === BlockLegacyIds::CHEST){
+            if(ChestRefillApi::getInstance()->onInteractChest($player, $blockPosition)){
+                $event->cancel();
+            }
         }
     }
 

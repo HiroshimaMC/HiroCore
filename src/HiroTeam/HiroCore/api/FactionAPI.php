@@ -9,8 +9,6 @@ use pocketmine\Server;
 use HiroTeam\HiroCore\commands\faction\subcommands\FTopCommand;
 use HiroTeam\HiroCore\player\instances\faction\FHome;
 use HiroTeam\HiroCore\player\HiPlayer;
-use HiroTeam\HiroCore\tasks\async\mysql\{FindManyMysql, FindOneMysql, SubmitQueryMysql};
-use HiroTeam\HiroCore\tasks\async\sqlite\{FindManySqlite, SubmitQuerySqlite};
 use HiroTeam\HiroCore\utils\Format;
 
 class FactionAPI {
@@ -548,7 +546,7 @@ class FactionAPI {
         return true;
     }
 
-    public static function denyAllyRequest(HiPlayer $player): string{
+    public static function denyAllyRequest(HiPlayer $player){
         unset(self::$allyRequest[$player->getName()]);
     }
 
@@ -589,4 +587,25 @@ class FactionAPI {
         }
         return false;
     }
+
+    public static function getFactionAlly(string $faction): array
+    {
+        $allies = [];
+        foreach (self::$allies as $ally){
+            $factions = [$ally['faction1'], $ally['faction2']];
+            if (in_array($faction, $factions)){
+                $allies[] = $faction === $factions['faction1'] ? $factions['faction2'] : $factions['faction1'];
+            }
+        }
+        return $allies;
+    }
+
+    public static function setDescription(string $factionName, string $description){
+        $mysql = Loader::getInstance()->getMysql();
+        $mysql->executeGeneric('faction.description', [
+            'factionName' => $factionName,
+            'description' => $description
+        ]);
+    }
+
 }

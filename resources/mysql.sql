@@ -144,6 +144,13 @@ WHERE name LIKE :factionName;
     -- #{   count
 SELECT COUNT(*) AS count FROM faction;
     -- #}
+    -- #{   description
+    -- #    :description string
+    -- #    :factionName string
+UPDATE faction
+SET description = :description
+WHERE name = :factionName;
+    -- #}
     -- #{   claim.getAll
     -- #    :serverName string
 SELECT * FROM factionClaim WHERE serverName = :serverName;
@@ -210,7 +217,7 @@ INSERT INTO ally VALUES (NULL, :faction1, :faction2);
     -- #{   ally.del
     -- #    :faction1 string
     -- #    :faction2 string
-DELETE FROM ally WHERE faction1 = :factioN1 AND faction2 = :faction2;
+DELETE FROM ally WHERE faction1 = :faction1 AND faction2 = :faction2;
     -- #}
 -- #}
 

@@ -59,7 +59,7 @@ class Resources {
 				$r = ($rgba >> 16) & 0xff;
 				$g = ($rgba >> 8) & 0xff;
 				$b = $rgba & 0xff;
-				$bytes .= Resources . phpchr($r) . chr($b) . chr($a);
+                $bytes .= chr($r) . chr($g) . chr($b) . chr($a);
 			}
 		}
 		@imagedestroy($img);

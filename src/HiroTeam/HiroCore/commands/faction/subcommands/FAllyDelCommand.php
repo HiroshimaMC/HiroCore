@@ -10,7 +10,7 @@ use HiroTeam\HiroCore\libs\CortexPE\Commando\BaseSubCommand;
 use HiroTeam\HiroCore\player\HiPlayer;
 use pocketmine\command\CommandSender;
 
-class FAllyDel extends BaseSubCommand implements IMustIG, InFaction
+class FAllyDelCommand extends BaseSubCommand implements IMustIG, InFaction
 {
     public function __construct()
     {

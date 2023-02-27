@@ -2,6 +2,7 @@
 
 namespace HiroTeam\HiroCore\listeners;
 
+use HiroTeam\HiroCore\api\ChestRefillApi;
 use HiroTeam\HiroCore\api\TeleportAPI;
 use HiroTeam\HiroCore\api\TranslateAPI;
 use HiroTeam\HiroCore\HiroCoreMain;
@@ -10,6 +11,7 @@ use pocketmine\block\BlockLegacyIds;
 use pocketmine\block\Chest;
 use pocketmine\block\inventory\DoubleChestInventory;
 use pocketmine\block\tile\Chest as TileChest;
+use pocketmine\entity\projectile\Arrow;
 use pocketmine\event\block\BlockBreakEvent;
 use pocketmine\event\entity\EntityCombustEvent;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
@@ -156,7 +158,7 @@ class PlayerListener extends PluginListener
         $entity = $projectile->getOwningEntity();
         if ($entity instanceof HiPlayer && $event instanceof ProjectileHitEntityEvent) {
             $target = $event->getEntityHit();
-            if ($target instanceof HiPlayer) {
+            if ($target instanceof HiPlayer and $projectile instanceof Arrow) {
                 if ($target->getGamemode() !== GameMode::SURVIVAL()) return;
                 if ($target->isVanished()) return;
                 $pk = new PlaySoundPacket();
@@ -209,13 +211,15 @@ class PlayerListener extends PluginListener
         $damager = $event->getDamager();
         $victim = $event->getEntity();
         if ($damager instanceof HiPlayer && $victim instanceof HiPlayer) {
-            if ($damager->getFactionName() === $victim->getFactionName()){
-                $event->cancel();
-                return;
-            }
-            if (FactionAPI::isAlly($damager->getFactionName(), $victim->getFactionName())){
-                $event->cancel();
-                return;
+            if ($damager->getFactionName() !== null && $victim->getFactionName() !== null){
+                if ($damager->getFactionName() === $victim->getFactionName()){
+                    $event->cancel();
+                    return;
+                }
+                if (FactionAPI::isAlly($damager->getFactionName(), $victim->getFactionName())){
+                    $event->cancel();
+                    return;
+                }
             }
             $event->setKnockBack(0.42);
             $damager->setInCombat();
@@ -381,6 +385,7 @@ class PlayerListener extends PluginListener
         TeleportAPI::getInstance()->denyRequest($player);
         TeleportAPI::getInstance()->removeLastPosition($player);
         FactionAPI::denyAllyRequest($player);
+        ChestRefillApi::getInstance()->unsetPlayer($player);
     }
 
     public function onEat(PlayerItemConsumeEvent $event)

@@ -24,7 +24,7 @@ class AlertListener extends PluginListener {
 	public function onDataPacketReceive(DataPacketReceiveEvent $event): void {
 		$player = $event->getOrigin()->getPlayer();
 		$packet = $event->getPacket();
-		if ($packet instanceof LoginPacket) {
+		if ($packet instanceof LoginPacket && $player instanceof HiPlayer) {
 			if ($packet->protocol < ProtocolInfo::CURRENT_PROTOCOL) {
 				// OUTDATED CLIENT
 				$player->kick("Outdated Client", TranslateAPI::getTranslation(TranslateAPI::DEFAULT_LANGUAGE, "ALERT_OUTDATED_CLIENT"));

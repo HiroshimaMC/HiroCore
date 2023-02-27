@@ -2,6 +2,12 @@
 
 namespace HiroTeam\HiroCore;
 
+use customiesdevs\customies\block\CustomiesBlockFactory;
+use customiesdevs\customies\block\Material;
+use customiesdevs\customies\block\Model;
+use customiesdevs\customies\item\CreativeInventoryInfo;
+use customiesdevs\customies\item\CustomiesItemFactory;
+use HiroTeam\HiroCore\api\ChestRefillApi;
 use HiroTeam\HiroCore\api\FactionAPI;
 use HiroTeam\HiroCore\api\RankAPI;
 use HiroTeam\HiroCore\api\TeleportAPI;
@@ -11,6 +17,8 @@ use HiroTeam\HiroCore\blocks\BlockManager;
 use HiroTeam\HiroCore\commands\admin\ClearCommand;
 use HiroTeam\HiroCore\commands\admin\ClearLag;
 use HiroTeam\HiroCore\commands\admin\DessousCommand;
+use HiroTeam\HiroCore\commands\admin\chestrefill\DelChestRefillCommand;
+use HiroTeam\HiroCore\commands\admin\chestrefill\SetChestRefillCommand;
 use HiroTeam\HiroCore\commands\admin\rank\RanksCommand;
 use HiroTeam\HiroCore\commands\admin\rank\SetRankCommand;
 use HiroTeam\HiroCore\commands\admin\slapper\RcaCommand;
@@ -45,6 +53,7 @@ use HiroTeam\HiroCore\commands\utils\RandomTpCommand;
 use HiroTeam\HiroCore\commands\warp\DelWarpCommand;
 use HiroTeam\HiroCore\commands\warp\SetWarpCommand;
 use HiroTeam\HiroCore\commands\warp\WarpCommand;
+use HiroTeam\HiroCore\entities\basic\StrategicTNT;
 use HiroTeam\HiroCore\entities\EntityManager;
 use HiroTeam\HiroCore\items\ItemManager;
 use HiroTeam\HiroCore\libs\apibossbar\API;
@@ -69,9 +78,13 @@ use HiroTeam\HiroCore\tasks\server\ClearLagTask;
 use HiroTeam\HiroCore\tasks\server\FactionBorderTask;
 use HiroTeam\HiroCore\tile\TileManager;
 use HiroTeam\HiroCore\utils\LegacySkinAdapter;
-use HiroTeam\HiroCore\utils\SQL;
+use pocketmine\block\Block;
+use pocketmine\block\BlockBreakInfo;
+use pocketmine\block\BlockIdentifier;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
+use pocketmine\item\ItemFactory;
+use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\convert\SkinAdapterSingleton;
 use pocketmine\plugin\PluginBase;
 use pocketmine\Server;
@@ -88,15 +101,17 @@ class Loader extends PluginBase
 
     private DataConnector $db;
 
+    /**
+     * @throws \JsonException
+     */
     public function onCommand(CommandSender $sender, Command $command, string $label, array $args): bool
     {
         /** @var HiPlayer $sender */
         $commandName = $command->getName();
         if ($commandName === 'test') {
-
-            // $item = CustomiesItemFactory::getInstance()->get("customies:example_item");
-            //
-            // $sender->giveItems([$item]);
+            $location = clone $sender->getLocation();
+            $location->y += 10;
+            (new StrategicTNT($location))->spawnToAll();
         }
         return true;
     }
@@ -125,7 +140,7 @@ class Loader extends PluginBase
         AwaitStd::init($this);
 
 
-        @mkdir(PATH::join($this->getDataFolder(), 'databases'));
+        @mkdir(PATH::join($this->getDataFolder(), 'data'));
         $this->saveResource("ranks.yml", true);
         $this->saveResource("jobs.yml", true);
         $this->saveResource("box.yml", true);
@@ -133,6 +148,7 @@ class Loader extends PluginBase
         $this->saveResource("badwords.json", true);
         $this->saveResource("worldborder.yml", true);
         $this->saveResource("cobblebreaker.yml", true);
+        $this->saveResource("chestRefill.yml", true);
 
         $this->saveResource("config.yml", true);
         $this->saveDefaultConfig();
@@ -154,6 +170,7 @@ class Loader extends PluginBase
         FactionAPI::init();
         new TeleportAPI();
         new WarpAPI();
+        new ChestRefillApi();
     }
 
     /**
@@ -166,6 +183,7 @@ class Loader extends PluginBase
 
     protected function onEnable(): void
     {
+
         BlockManager::init();
         ItemManager::init();
         SkinAdapterSingleton::set(new LegacySkinAdapter());
@@ -278,7 +296,10 @@ class Loader extends PluginBase
             //warp
             new SetWarpCommand(),
             new WarpCommand(),
-            new DelWarpCommand()
+            new DelWarpCommand(),
+            //ChestRefill,
+            new SetChestRefillCommand(),
+            new DelChestRefillCommand()
 
             // TEST
             // new TestCommand(),
@@ -295,6 +316,7 @@ class Loader extends PluginBase
 
     protected function onDisable(): void
     {
+        $this->db->waitAll();
         $this->db->close();
     }
 

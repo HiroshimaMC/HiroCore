@@ -1,0 +1,32 @@
+interval: 60
+inventories:
+  -
+    chance: 20
+    inventory:
+      -
+        slot: 1
+        item: "1:0"
+      -
+        slot: 2
+        item: "2:0"
+      -
+        slot: 3
+        item: "3:0"
+      -
+        slot: 4
+        item: "4:0"
+  -
+    chance: 10
+    inventory:
+      -
+        slot: 1
+        item: "1:0"
+      -
+        slot: 2
+        item: "2:0"
+  -
+    chance: 5
+    inventory:
+      -
+        slot: 1
+        item: "1:0"

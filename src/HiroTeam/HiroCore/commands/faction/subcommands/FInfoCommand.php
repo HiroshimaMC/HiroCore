@@ -75,7 +75,8 @@ class FInfoCommand extends BaseSubCommand {
 					"online_members" => $onlineMembers,
 					"offline_count" => $offlineMembersCount,
 					"offline_members" => $offlineMembers,
-					"description" => $description
+					"description" => $description,
+					"allies" => implode(', ',FactionAPI::getFactionAlly($factionName))
 				]);
 			}, fn() => null);
 		}, fn() => null);

@@ -2,6 +2,10 @@
 
 namespace HiroTeam\HiroCore\commands\faction;
 
+use HiroTeam\HiroCore\commands\faction\subcommands\FAllyCommand;
+use HiroTeam\HiroCore\commands\faction\subcommands\FAllyAcceptCommand;
+use HiroTeam\HiroCore\commands\faction\subcommands\FAllyDelCommand;
+use HiroTeam\HiroCore\commands\faction\subcommands\FDescriptionCommand;
 use pocketmine\command\CommandSender;
 use HiroTeam\HiroCore\api\TranslateAPI;
 use HiroTeam\HiroCore\commands\faction\subcommands\FAcceptCommand;
@@ -53,9 +57,12 @@ class FactionCommand extends BaseCommand {
 		$this->registerSubCommand(new FUnclaimCommand());
 		$this->registerSubCommand(new FPromoteCommand()); // <PLAYER>
 		$this->registerSubCommand(new FDemoteCommand()); // <PLAYER>
-		// $this->registerSubCommand(new FAlliesCommand()); // <ADD/REMOVE/ACCEPT/DENY>
 		$this->registerSubCommand(new FChatCommand());
 		$this->registerSubCommand(new FBorderCommand());
+		$this->registerSubCommand(new FAllyCommand());
+		$this->registerSubCommand(new FAllyAcceptCommand());
+		$this->registerSubCommand(new FAllyDelCommand());
+		$this->registerSubCommand(new FDescriptionCommand());
 		// $this->registerSubCommand(new FAdminCommand()); // <SUBCOMMAND>
 	}
 

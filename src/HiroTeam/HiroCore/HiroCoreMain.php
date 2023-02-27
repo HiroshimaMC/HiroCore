@@ -4,9 +4,8 @@ namespace HiroTeam\HiroCore;
 
 use pocketmine\entity\Human;
 use pocketmine\entity\object\ExperienceOrb;
-use pocketmine\plugin\PluginBase;
+use pocketmine\entity\projectile\Projectile;
 use pocketmine\Server;
-use pocketmine\utils\Config;
 use pocketmine\utils\SingletonTrait;
 use pocketmine\world\sound\Sound;
 use pocketmine\world\World;
@@ -69,7 +68,7 @@ class HiroCoreMain {
         foreach ($this->getWorlds() as $world) {
             if (!$world->isLoaded()) continue;
             foreach ($world->getEntities() as $entity) {
-                if ($entity instanceof Human || $entity instanceof ExperienceOrb) continue;
+                if ($entity instanceof Human || $entity instanceof ExperienceOrb || $entity instanceof Projectile) continue;
                 $entity->flagForDespawn();
                 $i++;
             }

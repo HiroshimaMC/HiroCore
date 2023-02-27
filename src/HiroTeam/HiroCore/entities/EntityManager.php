@@ -3,11 +3,12 @@
 namespace HiroTeam\HiroCore\entities;
 
 use HiroTeam\HiroCore\entities\custom\Slapper;
+use HiroTeam\HiroCore\entities\projectile\ShurikenProjectile;
 use pocketmine\data\bedrock\EntityLegacyIds;
 use pocketmine\entity\EntityDataHelper;
 use pocketmine\entity\EntityDataHelper as Helper;
 use pocketmine\entity\EntityFactory;
-use pocketmine\entity\Human;
+use pocketmine\item\PotionType;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\world\World;
 use HiroTeam\HiroCore\entities\basic\BoxEntity;
@@ -93,6 +94,10 @@ class EntityManager {
             return new Slapper(Helper::parseLocation($nbt, $world), Slapper::parseSkinNBT($nbt), $nbt);
         }, ['Slapper']);
 
+
+        $factory->register(ShurikenProjectile::class, function(World $world, CompoundTag $nbt) : ShurikenProjectile{
+            return new ShurikenProjectile(Helper::parseLocation($nbt, $world), null, PotionType::WATER());
+        }, ['shuriken'], 200);
 
 	}
 }

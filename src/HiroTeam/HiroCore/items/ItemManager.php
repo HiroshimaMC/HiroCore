@@ -2,6 +2,70 @@
 
 namespace HiroTeam\HiroCore\items;
 
+use customiesdevs\customies\item\CustomiesItemFactory;
+use HiroTeam\HiroCore\HiroCoreMain;
+use HiroTeam\HiroCore\items\custom\CobbleCompressed;
+use HiroTeam\HiroCore\items\custom\dynamite\Dynamite;
+use HiroTeam\HiroCore\items\custom\dynamite\UraniumDynamite;
+use HiroTeam\HiroCore\items\custom\HangGlider;
+use HiroTeam\HiroCore\items\custom\isotope\IsotopeAxe;
+use HiroTeam\HiroCore\items\custom\isotope\IsotopeBoots;
+use HiroTeam\HiroCore\items\custom\isotope\IsotopeBrick;
+use HiroTeam\HiroCore\items\custom\isotope\IsotopeChestplate;
+use HiroTeam\HiroCore\items\custom\isotope\IsotopeCompressed;
+use HiroTeam\HiroCore\items\custom\isotope\IsotopeFruit;
+use HiroTeam\HiroCore\items\custom\isotope\IsotopeHammer;
+use HiroTeam\HiroCore\items\custom\isotope\IsotopeHelmet;
+use HiroTeam\HiroCore\items\custom\isotope\IsotopeHoe;
+use HiroTeam\HiroCore\items\custom\isotope\IsotopeLeggings;
+use HiroTeam\HiroCore\items\custom\isotope\IsotopePickaxe;
+use HiroTeam\HiroCore\items\custom\isotope\IsotopeSeedPlanter;
+use HiroTeam\HiroCore\items\custom\isotope\IsotopeSword;
+use HiroTeam\HiroCore\items\custom\isotope\IsotopeUnclaimFinder;
+use HiroTeam\HiroCore\items\custom\LottoTicket;
+use HiroTeam\HiroCore\items\custom\PackingTape;
+use HiroTeam\HiroCore\items\custom\radium\RadiumAxe;
+use HiroTeam\HiroCore\items\custom\radium\RadiumBoots;
+use HiroTeam\HiroCore\items\custom\radium\RadiumChestplate;
+use HiroTeam\HiroCore\items\custom\radium\RadiumHammer;
+use HiroTeam\HiroCore\items\custom\radium\RadiumHelmet;
+use HiroTeam\HiroCore\items\custom\radium\RadiumHoe;
+use HiroTeam\HiroCore\items\custom\radium\RadiumIngot;
+use HiroTeam\HiroCore\items\custom\radium\RadiumLeggings;
+use HiroTeam\HiroCore\items\custom\radium\RadiumPickaxe;
+use HiroTeam\HiroCore\items\custom\radium\RadiumSeedPlanter;
+use HiroTeam\HiroCore\items\custom\radium\RadiumSword;
+use HiroTeam\HiroCore\items\custom\radium\RadiumUnclaimFinder;
+use HiroTeam\HiroCore\items\custom\Shuriken;
+use HiroTeam\HiroCore\items\custom\stick\HealStick;
+use HiroTeam\HiroCore\items\custom\stick\JumpStick;
+use HiroTeam\HiroCore\items\custom\stick\SpeedStick;
+use HiroTeam\HiroCore\items\custom\thorium\ThoriumAxe;
+use HiroTeam\HiroCore\items\custom\thorium\ThoriumBoots;
+use HiroTeam\HiroCore\items\custom\thorium\ThoriumChestplate;
+use HiroTeam\HiroCore\items\custom\thorium\ThoriumHammer;
+use HiroTeam\HiroCore\items\custom\thorium\ThoriumHelmet;
+use HiroTeam\HiroCore\items\custom\thorium\ThoriumHoe;
+use HiroTeam\HiroCore\items\custom\thorium\ThoriumIngot;
+use HiroTeam\HiroCore\items\custom\thorium\ThoriumLeggings;
+use HiroTeam\HiroCore\items\custom\thorium\ThoriumPickaxe;
+use HiroTeam\HiroCore\items\custom\thorium\ThoriumSeedPlanter;
+use HiroTeam\HiroCore\items\custom\thorium\ThoriumSword;
+use HiroTeam\HiroCore\items\custom\thorium\ThoriumUnclaimFinder;
+use HiroTeam\HiroCore\items\custom\uranium\UraniumAxe;
+use HiroTeam\HiroCore\items\custom\uranium\UraniumBoots;
+use HiroTeam\HiroCore\items\custom\uranium\UraniumChestplate;
+use HiroTeam\HiroCore\items\custom\uranium\UraniumHammer;
+use HiroTeam\HiroCore\items\custom\uranium\UraniumHelmet;
+use HiroTeam\HiroCore\items\custom\uranium\UraniumHoe;
+use HiroTeam\HiroCore\items\custom\uranium\UraniumIngot;
+use HiroTeam\HiroCore\items\custom\uranium\UraniumLeggings;
+use HiroTeam\HiroCore\items\custom\uranium\UraniumPickaxe;
+use HiroTeam\HiroCore\items\custom\uranium\UraniumSeedPlanter;
+use HiroTeam\HiroCore\items\custom\uranium\UraniumShovel;
+use HiroTeam\HiroCore\items\custom\uranium\UraniumSword;
+use HiroTeam\HiroCore\items\custom\uranium\UraniumUnclaimFinder;
+use HiroTeam\HiroCore\Loader;
 use pocketmine\block\BlockFactory;
 use pocketmine\block\utils\TreeType;
 use pocketmine\data\bedrock\EntityLegacyIds;
@@ -26,6 +90,7 @@ use pocketmine\item\StringToItemParser;
 use pocketmine\item\Sword;
 use pocketmine\item\ToolTier;
 use pocketmine\math\Vector3;
+use pocketmine\utils\Config;
 use pocketmine\world\World;
 use HiroTeam\HiroCore\blocks\VanillaBlockIds;
 use HiroTeam\HiroCore\entities\hostile\Blaze;
@@ -49,7 +114,9 @@ use const pocketmine\BEDROCK_DATA_PATH;
 
 class ItemManager {
 
-	public static function init() {
+    private static Config $imageSizeConfig;
+
+    public static function init() {
 		RuntimeIdsManager::registerAllItems();
 
 		self::registerItem(new FlintAndSteel(new ItemIdentifier(ItemIds::FLINT_AND_STEEL, 0), "Flint and Steel"), false);
@@ -172,6 +239,8 @@ class ItemManager {
 
 
 		self::initializeCreativeItems(); // This method must be called after all items are registered
+
+        self::initCustomItem();
 	}
 
 	private static function initializeCreativeItems(): void {
@@ -202,4 +271,114 @@ class ItemManager {
 			StringToItemParser::getInstance()->register($name, fn() => $item);
 		}
 	}
+
+    private static function initCustomItem(){
+        self::registerImageSize();
+        $items = [
+            ['cobble_compressed', CobbleCompressed::class],
+            ['dynamite', Dynamite::class],
+            ['hang_glider', HangGlider::class],
+            ['heal_stick', HealStick::class],
+            ['isotope_axe', IsotopeAxe::class],
+            ['isotope_boots', IsotopeBoots::class],
+            ['isotope_brick', IsotopeBrick::class],
+            ['isotope_chestplate', IsotopeChestplate::class],
+            ['isotope_compressed', IsotopeCompressed::class],
+            ['isotope_fruit', IsotopeFruit::class],
+            ['isotope_hammer', IsotopeHammer::class],
+            ['isotope_helmet', IsotopeHelmet::class],
+            ['isotope_hoe',IsotopeHoe::class],
+            ['isotope_leggings',IsotopeLeggings::class],
+            ['isotope_pickaxe',IsotopePickaxe::class],
+            ['isotope_seed_planter',IsotopeSeedPlanter::class],
+            ['isotope_sword', IsotopeSword::class],
+            ['isotope_unclaim_finder', IsotopeUnclaimFinder::class],
+            ['jump_stick', JumpStick::class],
+            ['lotto_ticket', LottoTicket::class],
+            ['packing_tape',PackingTape::class],
+            ['radium_axe', RadiumAxe::class],
+            ['radium_boots', RadiumBoots::class],
+            ['radium_chestplate', RadiumChestplate::class],
+            ['radium_hammer', RadiumHammer::class],
+            ['radium_helmet',RadiumHelmet::class],
+            ['radium_hoe', RadiumHoe::class],
+            ['radium_ingot', RadiumIngot::class],
+            ['radium_leggings',RadiumLeggings::class],
+            ['radium_pickaxe', RadiumPickaxe::class],
+            ['radium_seed_planter',RadiumSeedPlanter::class],
+            ['radium_sword', RadiumSword::class],
+            ['radium_unclaim_finder', RadiumUnclaimFinder::class],
+            ['shuriken', Shuriken::class],
+            ['speed_stick', SpeedStick::class],
+            ['thorium_axe',ThoriumAxe::class],
+            ['thorium_boots',ThoriumBoots::class],
+            ['thorium_chestplate',ThoriumChestplate::class],
+            ['thorium_hammer', ThoriumHammer::class],
+            ['thorium_helmet', ThoriumHelmet::class],
+            ['thorium_hoe', ThoriumHoe::class],
+            ['thorium_ingot', ThoriumIngot::class],
+            ['thorium_leggings', ThoriumLeggings::class],
+            ['thorium_pickaxe', ThoriumPickaxe::class],
+            ['thorium_seed_planter', ThoriumSeedPlanter::class],
+            ['thorium_sword',ThoriumSword::class],
+            ['thorium_unclaim_finder', ThoriumUnclaimFinder::class],
+            ['uranium_axe', UraniumAxe::class],
+            ['uranium_boots', UraniumBoots::class],
+            ['uranium_chestplate',UraniumChestplate::class],
+            ['uranium_dynamite', UraniumDynamite::class],
+            ['uranium_hammer',UraniumHammer::class],
+            ['uranium_helmet',UraniumHelmet::class],
+            ['uranium_hoe', UraniumHoe::class],
+            ['uranium_ingot', UraniumIngot::class],
+            ['uranium_leggings', UraniumLeggings::class],
+            ['uranium_pickaxe', UraniumPickaxe::class],
+            ['uranium_seed_planter', UraniumSeedPlanter::class],
+            ['uranium_shovel',UraniumShovel::class],
+            ['uranium_sword', UraniumSword::class],
+            ['uranium_unclaim_finder', UraniumUnclaimFinder::class] //last item id 862
+        ];
+        foreach ($items as $customItem){
+            $name = $customItem[0];
+            $name = str_replace("_", " ", $name);
+            $name = ucfirst($name);
+            CustomiesItemFactory::getInstance()->registerItem($customItem[1], "customies:" . $customItem[0], $name);
+        }
+    }
+
+    private static function registerImageSize(){
+        self::$imageSizeConfig = new Config(Loader::getInstance()->getDataFolder() . 'imageSize.yml', Config::YAML);
+        //if (HiroCoreMain::DEV_MODE){
+        //    $path = 'C:\Users\123\AppData\Local\Packages\Microsoft.MinecraftUWP_8wekyb3d8bbwe\LocalCache\minecraftpe\packcache\resource\83r7Y3xKAAA=\textures\items';
+        //    foreach (scandir($path) as $file){
+        //        if (in_array($file, ['.', '..', 'nether_wart.png'])) continue;
+        //        $image = getimagesize($path . "/" . $file);
+        //        $size = $image[0];
+        //        $file = substr($file, 0, -4);
+        //        self::$imageSizeConfig->set($file, $size);
+        //    }
+        //    self::$imageSizeConfig->save();
+        //}
+    }
+
+    /**
+     * @return Config
+     */
+    public static function getImageSizeConfig(): Config
+    {
+        return self::$imageSizeConfig;
+    }
+
+    private static function initTextureJson(){
+        $config = new Config('C:\Users\123\AppData\Local\Packages\Microsoft.MinecraftUWP_8wekyb3d8bbwe\LocalCache\minecraftpe\packcache\resource\83r7Y3xKAAA=\textures\item_texture.json', Config::JSON);
+        $path = 'C:\Users\123\AppData\Local\Packages\Microsoft.MinecraftUWP_8wekyb3d8bbwe\LocalCache\minecraftpe\packcache\resource\83r7Y3xKAAA=\textures\items';
+        $all = [];
+        foreach (scandir($path) as $file){
+            if (in_array($file, ['.', '..', 'nether_wart.png'])) continue;
+            $file = substr($file, 0, -4);
+            $all[$file] = ['textures' => "textures/items/" . $file];
+        }
+        $config->set('texture_data', $all);
+        $config->save();
+    }
 }
+

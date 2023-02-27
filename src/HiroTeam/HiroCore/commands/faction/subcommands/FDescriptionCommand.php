@@ -5,15 +5,16 @@ namespace HiroTeam\HiroCore\commands\faction\subcommands;
 use HiroTeam\HiroCore\api\FactionAPI;
 use HiroTeam\HiroCore\commands\faction\require\InFaction;
 use HiroTeam\HiroCore\commands\IMustIG;
+use HiroTeam\HiroCore\libs\CortexPE\Commando\args\TextArgument;
 use HiroTeam\HiroCore\libs\CortexPE\Commando\BaseSubCommand;
 use HiroTeam\HiroCore\player\HiPlayer;
 use pocketmine\command\CommandSender;
 
-class FAllyAccept extends BaseSubCommand implements IMustIG, InFaction
+class FDescriptionCommand extends BaseSubCommand implements IMustIG, InFaction
 {
     public function __construct()
     {
-        parent::__construct('allyaccept', 'COMMAND_DESCRIPTION_F_ALLY_ACCEPT');
+        parent::__construct('description', 'COMMAND_DESCRIPTION_F_DESCRIPTION');
     }
 
     public function onRun(CommandSender $sender, string $aliasUsed, array $args): void
@@ -23,12 +24,12 @@ class FAllyAccept extends BaseSubCommand implements IMustIG, InFaction
             $sender->sendTranslateMessage("FACTION_MUST_BE_LEADER");
             return;
         }
-
-        if (!FactionAPI::acceptAllyRequest($sender))
-            $sender->sendTranslateMessage('FACTION_ALLY_REQUEST_DOESNT_EXIST');
+        FactionAPI::setDescription($sender->getFactionName(), $args['description']);
+        $sender->sendTranslateMessage('FACTION_UPDATE_DESCRIPTION');
     }
 
     protected function prepare(): void
     {
+        $this->registerArgument(0, new TextArgument('description'));
     }
 }

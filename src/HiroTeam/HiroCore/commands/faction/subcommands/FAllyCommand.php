@@ -7,12 +7,11 @@ use HiroTeam\HiroCore\commands\faction\require\InFaction;
 use HiroTeam\HiroCore\commands\IMustIG;
 use HiroTeam\HiroCore\libs\CortexPE\Commando\args\TargetArgument;
 use HiroTeam\HiroCore\libs\CortexPE\Commando\BaseSubCommand;
-use HiroTeam\HiroCore\player\BasePlayer;
 use HiroTeam\HiroCore\player\HiPlayer;
 use pocketmine\command\CommandSender;
 use pocketmine\Server;
 
-class FAlly extends BaseSubCommand implements IMustIG, InFaction
+class FAllyCommand extends BaseSubCommand implements IMustIG, InFaction
 {
     public function __construct()
     {

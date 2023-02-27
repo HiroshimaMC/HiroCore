@@ -2,6 +2,14 @@
 
 namespace HiroTeam\HiroCore\blocks;
 
+use customiesdevs\customies\block\CustomiesBlockFactory;
+use customiesdevs\customies\block\Material;
+use customiesdevs\customies\block\Model;
+use customiesdevs\customies\item\CreativeInventoryInfo;
+use HiroTeam\HiroCore\blocks\custom\RenforcedObsidian;
+use HiroTeam\HiroCore\HiroCoreMain;
+use HiroTeam\HiroCore\items\CustomToolTier;
+use HiroTeam\HiroCore\Loader;
 use pocketmine\block\Block;
 use pocketmine\block\BlockBreakInfo as BBI;
 use pocketmine\block\BlockFactory;
@@ -26,6 +34,7 @@ use pocketmine\inventory\CreativeInventory;
 use pocketmine\item\StringToItemParser;
 use pocketmine\item\ToolTier;
 use pocketmine\block\tile\Sign as TileSign;
+use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\convert\RuntimeBlockMapping;
 use pocketmine\scheduler\AsyncTask;
 use pocketmine\Server;
@@ -73,10 +82,11 @@ use HiroTeam\HiroCore\items\VanillaItemsIds;
 class BlockManager {
 
 	public static function init(): void {
-		self::initializeRuntimeIds();
-		RuntimeIdsManager::registerAllBlocks();
+        self::initializeRuntimeIds();
+        self::initCustomBlock();
+        RuntimeIdsManager::registerAllBlocks();
 
-		/** @var BlockFactory $factory */
+        /** @var BlockFactory $factory */
 		$factory = BlockFactory::getInstance();
 		$parser = StringToItemParser::getInstance();
 		foreach ([new Fire(), new Obsidian()] as $block) {
@@ -318,4 +328,45 @@ class BlockManager {
 			BlockFactory::getInstance()->remap($identifierFlattened->getSecondId(), $identifierFlattened->getVariant() | 0x1, $slab->setSlabType(SlabType::DOUBLE()));
 		}
 	}
+
+    private static function initCustomBlock(){
+        $blocksData = [
+            ['renforced_obsidian', fn() => new Block(new BlockIdentifier(1000, 0), 'Renforced obsidian', new BBI(60, BlockToolType::PICKAXE, CustomToolTier::URANIUM()->getHarvestLevel(), 6000))],
+            ['isotope_block', fn() => new Block(new BlockIdentifier(1001, 0), 'Isotope block', new BBI(5, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel(), 30))],
+            ['radium_block', fn() => new Block(new BlockIdentifier(1002, 0), 'Radium block', new BBI(5, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel(), 30))],
+            ['radium_ore', fn() => new Block(new BlockIdentifier(1003, 0), 'Radium ore', new BBI(3, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel()))],
+            ['random_ore', fn() => new Block(new BlockIdentifier(1004, 0), 'Random ore', new BBI(3, BlockToolType::PICKAXE, ToolTier::IRON()->getHarvestLevel()))],
+            ['thorium_block', fn() => new Block(new BlockIdentifier(1005, 0), 'Thorium block', new BBI(5, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel(), 30))],
+            ['thorium_ore', fn() => new Block(new BlockIdentifier(1006, 0), 'Thorium ore', new BBI(3, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel()))],
+            ['uranium_block', fn() => new Block(new BlockIdentifier(1007, 0), 'Uranium block', new BBI(5, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel(), 30))],
+            ['uranium_ore', fn() => new Block(new BlockIdentifier(1008, 0), 'Uranium ore', new BBI(3, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel()))],
+            ['drawer', fn() => new Block(new BlockIdentifier(1009, 0), 'Drawer', new BBI(3.5))],
+            ['drawer_packed', fn() => new Block(new BlockIdentifier(1010, 0), 'Drawer', new BBI(3.5))],
+            ['cave_block', fn() => new Block(new BlockIdentifier(1011, 0), 'Cave block', new BBI(2))],
+            ['lucky_block', fn() => new Block(new BlockIdentifier(1012, 0), 'Lucky block', new BBI(3, BlockToolType::PICKAXE, ToolTier::IRON()->getHarvestLevel()))],
+        ];
+
+        //if (HiroCoreMain::DEV_MODE){
+        //    $path = 'C:\Users\123\AppData\Local\Packages\Microsoft.MinecraftUWP_8wekyb3d8bbwe\LocalCache\minecraftpe\packcache\resource\83r7Y3xKAAA=\models\blocks/';
+        //    foreach ($blocksData as $blockData){
+        //        $targetPath = $path .  $blockData[0] . '.geo.json';
+        //        if (!is_file($targetPath)){
+        //            copy($path . 'custom.geo.json', $targetPath);
+        //        }
+        //    }
+        //}
+
+        foreach ($blocksData as $blockData){
+            $material = new Material(Material::TARGET_ALL, $blockData[0], Material::RENDER_METHOD_ALPHA_TEST);
+            $model = new Model([$material], "geometry.block", new Vector3(-8, 0, -8), new Vector3(16, 16, 16));
+            $creativeInfo = new CreativeInventoryInfo(CreativeInventoryInfo::CATEGORY_ITEMS, CreativeInventoryInfo::CATEGORY_NATURE);
+            $newBlock = $blockData[1];
+            CustomiesBlockFactory::getInstance()->registerBlock($newBlock, "customies:" . $blockData[0], $model, $creativeInfo); #1000:-745
+            $block = CustomiesBlockFactory::getInstance()->get("customies:" . $blockData[0]);
+            $item = $block->asItem();
+            $blockId = $block->getId();
+            $itemId = $item->getId();
+            Loader::getInstance()->getLogger()->info("[customies:" . $blockData[0] . "] Block id: $blockId | Item id: $itemId");
+        }
+    }
 }
