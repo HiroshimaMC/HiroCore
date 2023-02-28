@@ -1,6 +1,6 @@
 <?php
 
-namespace HiroTeam\HiroCore\items;
+namespace HiroTeam\HiroCore\items\custom\base\tiers;
 
 use pocketmine\utils\EnumTrait;
 
@@ -10,13 +10,13 @@ use pocketmine\utils\EnumTrait;
  * @see build/generate-registry-annotations.php
  * @generate-registry-docblock
  *
- * @method static CustomToolTier URANIUM()
- * @method static CustomToolTier RADIUM()
- * @method static CustomToolTier THORIUM()
- * @method static CustomToolTier ISOTOPE()
+ * @method static CustomPickaxeToolTier URANIUM()
+ * @method static CustomPickaxeToolTier RADIUM()
+ * @method static CustomPickaxeToolTier THORIUM()
+ * @method static CustomPickaxeToolTier ISOTOPE()
  */
 
-class CustomToolTier
+class CustomPickaxeToolTier implements ICustomTier
 {
     use EnumTrait {
         __construct as Enum___construct;
@@ -24,10 +24,10 @@ class CustomToolTier
 
     protected static function setup() : void{
         self::registerAll(
-            new self("uranium", 6, 3500, 9, 10),
-            new self("radium", 7, 6000, 10, 12),
-            new self("thorium", 8, 11000, 11, 14),
-            new self("isotope", 9, 20000, 12, 16),
+            new self("uranium", 7, 2500, 5, 11),
+            new self("radium", 8, 3000, 5, 12),
+            new self("thorium", 9, 4500, 6, 8),
+            new self("isotope", 10, 5000, 6, 10),
         );
     }
 
@@ -63,4 +63,5 @@ class CustomToolTier
     public function getBaseEfficiency() : int{
         return $this->baseEfficiency;
     }
+
 }

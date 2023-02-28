@@ -2,6 +2,7 @@
 
 namespace HiroTeam\HiroCore\items\custom\isotope;
 
+use customiesdevs\customies\item\component\MaxStackSizeComponent;
 use customiesdevs\customies\item\CreativeInventoryInfo;
 use customiesdevs\customies\item\ItemComponents;
 use customiesdevs\customies\item\ItemComponentsTrait;
@@ -21,5 +22,6 @@ class IsotopeHoe extends Item implements ItemComponents
         $this->initComponent($identifier = Format::itemNameToIdentifier($name), $creativeInfo);
         $size = ItemManager::getImageSizeConfig()->get($identifier);
         $this->setupRenderOffsets($size, true);
+        $this->addComponent(new MaxStackSizeComponent(1));
     }
 }

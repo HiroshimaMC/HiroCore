@@ -84,6 +84,7 @@ use pocketmine\block\BlockIdentifier;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 use pocketmine\item\ItemFactory;
+use pocketmine\item\ToolTier;
 use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\convert\SkinAdapterSingleton;
 use pocketmine\plugin\PluginBase;
@@ -215,7 +216,7 @@ class Loader extends PluginBase
 
     private function unloadCommands(): void
     {
-        $commands = ["give", "list", "ban", "ban-ip", "banlist", "checkperm", "clear", "defaultgamemode", "difficulty", "dumpmemory", "effect", "extractplugin", "gamemode", "gc", "genplugin", "kick", "kill", "listperms", "makeplugin", "me", "pardon", "pardon-ip", "particle", "plugins", "save-all", "save-off", "save-on", "say", "seed", "spawnpoint", "tell", "timings", "version", "list", "title"];
+        $commands = ["give", "list", "ban", "ban-ip", "banlist", "checkperm", "clear", "defaultgamemode", "difficulty", "dumpmemory", "extractplugin", "gamemode", "gc", "genplugin", "kick", "kill", "listperms", "makeplugin", "me", "pardon", "pardon-ip", "particle", "plugins", "save-all", "save-off", "save-on", "say", "seed", "spawnpoint", "tell", "timings", "version", "list", "title"];
 
         $map = Server::getInstance()->getCommandMap();
 

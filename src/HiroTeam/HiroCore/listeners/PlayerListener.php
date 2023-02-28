@@ -142,10 +142,11 @@ class PlayerListener extends PluginListener
     {
         $player = $event->getPlayer();
         if (!$player instanceof HiPlayer) return;
-
         $exist = VanishAPI::exist($player);
-        $player->setVanished($exist, !$exist);
-        VanishAPI::updateVanish($player);
+        if ($exist){
+            $player->setVanished($exist, !$exist);
+            VanishAPI::updateVanish($player);
+        }
     }
 
     /**
@@ -286,6 +287,7 @@ class PlayerListener extends PluginListener
 
     /**
      * @param BlockBreakEvent $event
+     * @return void
      * @priority HIGHEST
      */
     public function onBreak(BlockBreakEvent $event){
@@ -296,7 +298,24 @@ class PlayerListener extends PluginListener
         foreach ($returnItem as $item){
             $player->getWorld()->dropItem($event->getBlock()->getPosition(), $item);
         }
+    }
 
+    /**
+     * @param BlockBreakEvent $event
+     * @return void
+     * @priority LOWEST
+     */
+    public function onBreakLowest(BlockBreakEvent $event){
+        /** @var HiPlayer $player */
+        $player = $event->getPlayer();
+        if ($player->hasPermission('admin')) return;
+        $position = $event->getBlock()->getPosition();
+        $chunkX = floor($position->getX() / 16);
+        $chunkZ = floor($position->getZ() / 16);
+        $targetClaim = FactionAPI::getClaim($position->getWorld()->getFolderName(), $chunkX, $chunkZ);
+        if ($targetClaim && $targetClaim['factionName'] === $player->getFactionName()){
+            $event->cancel();
+        }
     }
 
     /**

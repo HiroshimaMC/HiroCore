@@ -22,7 +22,6 @@ class PlayerAPI
     {
         $player->setImmobile(true);
         $mysql = Loader::getInstance()->getMysql();
-        var_dump('pass0');
         $mysql->executeSelect('player.getByXuid', [
             'xuid' => $player->getXuid()
         ], function (array $rows) use ($player, $mysql) {
@@ -49,9 +48,7 @@ class PlayerAPI
                     $mysql->executeGeneric('player.addIp', ['xuid' => $player->getXuid(), 'ip' => $player->getNetworkSession()->getIp()]);
 
                 });
-                var_dump('pass1');
             } else {
-                var_dump('pass2');
                 self::initPlayerInventory($player, $userData);
                 $mysql->executeGeneric('player.addIp', ['xuid' => $player->getXuid(), 'ip' => $player->getNetworkSession()->getIp()],
                     function(){},
@@ -77,19 +74,9 @@ class PlayerAPI
      */
     private static function initPlayerInventory(HiPlayer $player, array $row): void
     {
-        $player->getInventory()?->clearAll();
         if ($row["inventory"]) $player->getInventory()->setContents(Utils::unserializeInventoryContent(unserialize(base64_decode($row["inventory"]))));
-
-
-        $player->getArmorInventory()?->clearAll();
         if ($row["armorInventory"]) $player->getArmorInventory()->setContents(Utils::unserializeInventoryContent(unserialize(base64_decode($row["armorInventory"]))));
-
-
-        $player->getEnderInventory()?->clearAll();
         if ($row["ecInventory"]) $player->getEnderInventory()->setContents(Utils::unserializeInventoryContent(unserialize(base64_decode($row["ecInventory"]))));
-
-
-        $player->getOffHandInventory()?->clearAll();
         if ($row["offHandInventory"]) $player->getOffHandInventory()->setContents(Utils::unserializeInventoryContent(unserialize(base64_decode($row["offHandInventory"]))));
     }
 

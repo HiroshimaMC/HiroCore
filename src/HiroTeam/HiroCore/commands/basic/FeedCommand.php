@@ -23,8 +23,9 @@ class FeedCommand extends BaseCommand implements IMustIG
     public function onRun(CommandSender $sender, string $aliasUsed, array $args): void
     {
         /** @var HiPlayer $sender */
-        $sender->getHungerManager()->setFood(20);
-        $sender->getHungerManager()->setExhaustion(20);
+        $hungerManager = $sender->getHungerManager();
+        $hungerManager->setFood($hungerManager->getMaxFood());
+        $hungerManager->setExhaustion($hungerManager->getExhaustion());
         $sender->sendTranslateMessage('SUCCESS_FEED');
     }
 }

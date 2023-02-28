@@ -6,39 +6,6 @@ use customiesdevs\customies\block\CustomiesBlockFactory;
 use customiesdevs\customies\block\Material;
 use customiesdevs\customies\block\Model;
 use customiesdevs\customies\item\CreativeInventoryInfo;
-use HiroTeam\HiroCore\blocks\custom\RenforcedObsidian;
-use HiroTeam\HiroCore\HiroCoreMain;
-use HiroTeam\HiroCore\items\CustomToolTier;
-use HiroTeam\HiroCore\Loader;
-use pocketmine\block\Block;
-use pocketmine\block\BlockBreakInfo as BBI;
-use pocketmine\block\BlockFactory;
-use pocketmine\block\BlockIdentifier;
-use pocketmine\block\BlockIdentifierFlattened;
-use pocketmine\block\BlockLegacyIdHelper;
-use pocketmine\block\BlockLegacyIds;
-use pocketmine\block\BlockToolType;
-use pocketmine\block\Door;
-use pocketmine\block\Fence;
-use pocketmine\block\FenceGate;
-use pocketmine\block\Opaque;
-use pocketmine\block\Stair;
-use pocketmine\block\StonePressurePlate;
-use pocketmine\block\utils\DyeColor;
-use pocketmine\block\utils\SlabType;
-use pocketmine\block\utils\TreeType;
-use pocketmine\block\Wall;
-use pocketmine\block\WoodenPressurePlate;
-use pocketmine\block\WoodenTrapdoor;
-use pocketmine\inventory\CreativeInventory;
-use pocketmine\item\StringToItemParser;
-use pocketmine\item\ToolTier;
-use pocketmine\block\tile\Sign as TileSign;
-use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\convert\RuntimeBlockMapping;
-use pocketmine\scheduler\AsyncTask;
-use pocketmine\Server;
-use ReflectionMethod;
 use HiroTeam\HiroCore\blocks\luckyBlock\LuckyBlock;
 use HiroTeam\HiroCore\blocks\vanilla\basalt\Basalt;
 use HiroTeam\HiroCore\blocks\vanilla\basalt\PolishedBasalt;
@@ -73,11 +40,42 @@ use HiroTeam\HiroCore\blocks\vanilla\wart\WarpedNetherWart;
 use HiroTeam\HiroCore\blocks\vanilla\wood\Hyphae;
 use HiroTeam\HiroCore\blocks\vanilla\wood\Log;
 use HiroTeam\HiroCore\blocks\vanilla\wood\Planks;
+use HiroTeam\HiroCore\items\custom\base\tiers\CustomPickaxeToolTier;
 use HiroTeam\HiroCore\items\RuntimeIdsManager;
+use HiroTeam\HiroCore\items\VanillaItemsIds;
+use HiroTeam\HiroCore\Loader;
 use HiroTeam\HiroCore\resources\Resources;
 use HiroTeam\HiroCore\tile\vanilla\Campfire as TileCampfire;
 use HiroTeam\HiroCore\tile\vanilla\Conduit as TileConduit;
-use HiroTeam\HiroCore\items\VanillaItemsIds;
+use pocketmine\block\Block;
+use pocketmine\block\BlockBreakInfo as BBI;
+use pocketmine\block\BlockFactory;
+use pocketmine\block\BlockIdentifier;
+use pocketmine\block\BlockIdentifierFlattened;
+use pocketmine\block\BlockLegacyIdHelper;
+use pocketmine\block\BlockLegacyIds;
+use pocketmine\block\BlockToolType;
+use pocketmine\block\Door;
+use pocketmine\block\Fence;
+use pocketmine\block\FenceGate;
+use pocketmine\block\Opaque;
+use pocketmine\block\Stair;
+use pocketmine\block\StonePressurePlate;
+use pocketmine\block\tile\Sign as TileSign;
+use pocketmine\block\utils\DyeColor;
+use pocketmine\block\utils\SlabType;
+use pocketmine\block\utils\TreeType;
+use pocketmine\block\Wall;
+use pocketmine\block\WoodenPressurePlate;
+use pocketmine\block\WoodenTrapdoor;
+use pocketmine\inventory\CreativeInventory;
+use pocketmine\item\StringToItemParser;
+use pocketmine\item\ToolTier;
+use pocketmine\math\Vector3;
+use pocketmine\network\mcpe\convert\RuntimeBlockMapping;
+use pocketmine\scheduler\AsyncTask;
+use pocketmine\Server;
+use ReflectionMethod;
 
 class BlockManager {
 
@@ -331,7 +329,7 @@ class BlockManager {
 
     private static function initCustomBlock(){
         $blocksData = [
-            ['renforced_obsidian', fn() => new Block(new BlockIdentifier(1000, 0), 'Renforced obsidian', new BBI(60, BlockToolType::PICKAXE, CustomToolTier::URANIUM()->getHarvestLevel(), 6000))],
+            ['renforced_obsidian', fn() => new Block(new BlockIdentifier(1000, 0), 'Renforced obsidian', new BBI(60, BlockToolType::PICKAXE, CustomPickaxeToolTier::URANIUM()->getHarvestLevel(), 6000))],
             ['isotope_block', fn() => new Block(new BlockIdentifier(1001, 0), 'Isotope block', new BBI(5, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel(), 30))],
             ['radium_block', fn() => new Block(new BlockIdentifier(1002, 0), 'Radium block', new BBI(5, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel(), 30))],
             ['radium_ore', fn() => new Block(new BlockIdentifier(1003, 0), 'Radium ore', new BBI(3, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel()))],

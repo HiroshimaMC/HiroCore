@@ -114,7 +114,7 @@ use const pocketmine\BEDROCK_DATA_PATH;
 
 class ItemManager {
 
-    private static Config $imageSizeConfig;
+    private static ?Config $imageSizeConfig = null;
 
     public static function init() {
 		RuntimeIdsManager::registerAllItems();
@@ -335,7 +335,7 @@ class ItemManager {
             ['uranium_seed_planter', UraniumSeedPlanter::class],
             ['uranium_shovel',UraniumShovel::class],
             ['uranium_sword', UraniumSword::class],
-            ['uranium_unclaim_finder', UraniumUnclaimFinder::class] //last item id 862
+            ['uranium_unclaim_finder', UraniumUnclaimFinder::class] //next item id 864
         ];
         foreach ($items as $customItem){
             $name = $customItem[0];
@@ -343,6 +343,7 @@ class ItemManager {
             $name = ucfirst($name);
             CustomiesItemFactory::getInstance()->registerItem($customItem[1], "customies:" . $customItem[0], $name);
         }
+        self::$imageSizeConfig = null;
     }
 
     private static function registerImageSize(){
@@ -360,12 +361,10 @@ class ItemManager {
         //}
     }
 
-    /**
-     * @return Config
-     */
-    public static function getImageSizeConfig(): Config
+    public static function getImageSizeConfig(): ?Config
     {
-        return self::$imageSizeConfig;
+
+        return self::$imageSizeConfig ?? null;
     }
 
     private static function initTextureJson(){

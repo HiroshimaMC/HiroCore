@@ -2,6 +2,7 @@
 
 namespace HiroTeam\HiroCore\items\custom\thorium;
 
+use customiesdevs\customies\item\component\MaxStackSizeComponent;
 use customiesdevs\customies\item\CreativeInventoryInfo;
 use customiesdevs\customies\item\ItemComponents;
 use customiesdevs\customies\item\ItemComponentsTrait;
@@ -18,5 +19,6 @@ class ThoriumLeggings extends Item implements ItemComponents
         parent::__construct(new ItemIdentifier(838, 0), $name);
         $creativeInfo = new CreativeInventoryInfo(CreativeInventoryInfo::CATEGORY_EQUIPMENT, CreativeInventoryInfo::GROUP_LEGGINGS);
         $this->initComponent($identifier = Format::itemNameToIdentifier($name), $creativeInfo);
+        $this->addComponent(new MaxStackSizeComponent(1));
     }
 }
