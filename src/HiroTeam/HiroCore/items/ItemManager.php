@@ -20,6 +20,7 @@ use HiroTeam\HiroCore\items\custom\isotope\IsotopeHoe;
 use HiroTeam\HiroCore\items\custom\isotope\IsotopeLeggings;
 use HiroTeam\HiroCore\items\custom\isotope\IsotopePickaxe;
 use HiroTeam\HiroCore\items\custom\isotope\IsotopeSeedPlanter;
+use HiroTeam\HiroCore\items\custom\isotope\IsotopeShovel;
 use HiroTeam\HiroCore\items\custom\isotope\IsotopeSword;
 use HiroTeam\HiroCore\items\custom\isotope\IsotopeUnclaimFinder;
 use HiroTeam\HiroCore\items\custom\LottoTicket;
@@ -34,6 +35,7 @@ use HiroTeam\HiroCore\items\custom\radium\RadiumIngot;
 use HiroTeam\HiroCore\items\custom\radium\RadiumLeggings;
 use HiroTeam\HiroCore\items\custom\radium\RadiumPickaxe;
 use HiroTeam\HiroCore\items\custom\radium\RadiumSeedPlanter;
+use HiroTeam\HiroCore\items\custom\radium\RadiumShovel;
 use HiroTeam\HiroCore\items\custom\radium\RadiumSword;
 use HiroTeam\HiroCore\items\custom\radium\RadiumUnclaimFinder;
 use HiroTeam\HiroCore\items\custom\Shuriken;
@@ -50,6 +52,7 @@ use HiroTeam\HiroCore\items\custom\thorium\ThoriumIngot;
 use HiroTeam\HiroCore\items\custom\thorium\ThoriumLeggings;
 use HiroTeam\HiroCore\items\custom\thorium\ThoriumPickaxe;
 use HiroTeam\HiroCore\items\custom\thorium\ThoriumSeedPlanter;
+use HiroTeam\HiroCore\items\custom\thorium\ThoriumShovel;
 use HiroTeam\HiroCore\items\custom\thorium\ThoriumSword;
 use HiroTeam\HiroCore\items\custom\thorium\ThoriumUnclaimFinder;
 use HiroTeam\HiroCore\items\custom\uranium\UraniumAxe;
@@ -335,7 +338,10 @@ class ItemManager {
             ['uranium_seed_planter', UraniumSeedPlanter::class],
             ['uranium_shovel',UraniumShovel::class],
             ['uranium_sword', UraniumSword::class],
-            ['uranium_unclaim_finder', UraniumUnclaimFinder::class] //next item id 864
+            ['uranium_unclaim_finder', UraniumUnclaimFinder::class],
+            ['thorium_shovel', ThoriumShovel::class],
+            ['isotope_shovel', IsotopeShovel::class],
+            ['radium_shovel', RadiumShovel::class] //next item id 867
         ];
         foreach ($items as $customItem){
             $name = $customItem[0];

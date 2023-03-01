@@ -24,10 +24,10 @@ class CustomHammerToolTier implements ICustomTier
 
     protected static function setup() : void{
         self::registerAll(
-            new self("uranium", 7, 5000, 5, 6),
-            new self("radium", 7, 6000, 5, 6),
-            new self("thorium", 8, 9000, 6, 6),
-            new self("isotope", 7, 10000, 6, 5),
+            new self("uranium", 7, 4000, 5, 6),
+            new self("radium", 8, 6000, 5, 6),
+            new self("thorium", 9, 9000, 6, 6),
+            new self("isotope", 10, 10000, 6, 5),
         );
     }
 

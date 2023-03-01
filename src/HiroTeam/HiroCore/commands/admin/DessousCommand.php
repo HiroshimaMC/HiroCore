@@ -26,9 +26,9 @@ class DessousCommand extends BaseCommand implements IMustIG
     {
         /** @var HiPlayer $sender */
         $location = $sender->getLocation();
-        $x = $location->getX();
-        $y = $location->getY();
-        $z = $location->getZ();
+        $x = $location->getFloorX();
+        $y = $location->getFloorY();
+        $z = $location->getFloorZ();
         $world = $sender->getWorld();
         $block = $world->getBlockAt($x, $y - 1, $z);
         $id = $block->getId();

@@ -25,7 +25,7 @@ class CustomPickaxeToolTier implements ICustomTier
     protected static function setup() : void{
         self::registerAll(
             new self("uranium", 7, 2500, 5, 11),
-            new self("radium", 8, 3000, 5, 12),
+            new self("radium", 8, 3500, 5, 12),
             new self("thorium", 9, 4500, 6, 8),
             new self("isotope", 10, 5000, 6, 10),
         );

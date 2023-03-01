@@ -18,4 +18,8 @@ abstract class BasePickaxe extends Pickaxe
     public function getFuelTime() : int{
         return 0;
     }
+
+    public function getAttackPoints() : int{
+        return $this->tier->getBaseAttackPoints();
+    }
 }

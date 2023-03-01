@@ -342,6 +342,7 @@ class BlockManager {
             ['drawer_packed', fn() => new Block(new BlockIdentifier(1010, 0), 'Drawer', new BBI(3.5))],
             ['cave_block', fn() => new Block(new BlockIdentifier(1011, 0), 'Cave block', new BBI(2))],
             ['lucky_block', fn() => new Block(new BlockIdentifier(1012, 0), 'Lucky block', new BBI(3, BlockToolType::PICKAXE, ToolTier::IRON()->getHarvestLevel()))],
+            ['elevator', fn() => new Block(new BlockIdentifier(1013, 0), 'Elevator', new BBI(3, BlockToolType::PICKAXE, ToolTier::IRON()->getHarvestLevel()))],
         ];
 
         //if (HiroCoreMain::DEV_MODE){
