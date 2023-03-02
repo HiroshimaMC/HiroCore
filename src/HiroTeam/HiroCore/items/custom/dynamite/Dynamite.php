@@ -6,11 +6,15 @@ use customiesdevs\customies\item\component\MaxStackSizeComponent;
 use customiesdevs\customies\item\CreativeInventoryInfo;
 use customiesdevs\customies\item\ItemComponents;
 use customiesdevs\customies\item\ItemComponentsTrait;
+use HiroTeam\HiroCore\entities\custom\dynamite\DynamiteEntity;
 use HiroTeam\HiroCore\utils\Format;
-use pocketmine\item\Item;
+use pocketmine\entity\Location;
+use pocketmine\entity\projectile\Throwable;
 use pocketmine\item\ItemIdentifier;
+use pocketmine\item\ProjectileItem;
+use pocketmine\player\Player;
 
-class Dynamite extends Item implements ItemComponents
+class Dynamite extends ProjectileItem implements ItemComponents
 {
     use ItemComponentsTrait;
 
@@ -22,4 +26,21 @@ class Dynamite extends Item implements ItemComponents
         $this->addComponent(new MaxStackSizeComponent(16));
     }
 
+    public function getThrowForce(): float
+    {
+        return 1;
+    }
+
+    protected function createEntity(Location $location, Player $thrower): Throwable
+    {
+        return new DynamiteEntity(
+            new Location(
+                $location->getX(),
+                $location->getY(),
+                $location->getZ(),
+                $location->getWorld(),
+                $location->getYaw(),
+                $location->getPitch()
+            ), null, $thrower, true);
+    }
 }

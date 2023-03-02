@@ -2,17 +2,13 @@
 
 namespace HiroTeam\HiroCore\entities;
 
-use HiroTeam\HiroCore\entities\custom\Slapper;
-use HiroTeam\HiroCore\entities\projectile\ShurikenProjectile;
-use pocketmine\data\bedrock\EntityLegacyIds;
-use pocketmine\entity\EntityDataHelper;
-use pocketmine\entity\EntityDataHelper as Helper;
-use pocketmine\entity\EntityFactory;
-use pocketmine\item\PotionType;
-use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\world\World;
+use customiesdevs\customies\entity\CustomiesEntityFactory;
 use HiroTeam\HiroCore\entities\basic\BoxEntity;
 use HiroTeam\HiroCore\entities\basic\StrategicTNT;
+use HiroTeam\HiroCore\entities\custom\dynamite\DynamiteEntity;
+use HiroTeam\HiroCore\entities\custom\dynamite\UraniumDynamiteEntity;
+use HiroTeam\HiroCore\entities\custom\ShurikenEntity;
+use HiroTeam\HiroCore\entities\custom\Slapper;
 use HiroTeam\HiroCore\entities\hostile\Blaze;
 use HiroTeam\HiroCore\entities\hostile\CaveSpider;
 use HiroTeam\HiroCore\entities\hostile\Creeper;
@@ -27,27 +23,35 @@ use HiroTeam\HiroCore\entities\passive\Cod;
 use HiroTeam\HiroCore\entities\passive\Cow;
 use HiroTeam\HiroCore\entities\passive\Dolphin;
 use HiroTeam\HiroCore\entities\passive\Donkey;
+use pocketmine\data\bedrock\EntityLegacyIds;
+use pocketmine\entity\EntityDataHelper;
+use pocketmine\entity\EntityDataHelper as Helper;
+use pocketmine\entity\EntityFactory;
+use pocketmine\nbt\tag\CompoundTag;
+use pocketmine\world\World;
 
-class EntityManager {
+class EntityManager
+{
 
-	public static function init(): void {
-		/** @var EntityFactory $factory */
-		$factory = EntityFactory::getInstance();
+    public static function init(): void
+    {
+        /** @var EntityFactory $factory */
+        $factory = EntityFactory::getInstance();
 
-		$factory->register(Lightning::class, function (World $world, CompoundTag $nbt): Lightning {
-			return new Lightning(EntityDataHelper::parseLocation($nbt, $world), $nbt);
-		}, ["Lightning", "minecraft:lightning"]);
-		$factory->register(BoxEntity::class, function (World $world, CompoundTag $nbt): BoxEntity {
-			return new BoxEntity(EntityDataHelper::parseLocation($nbt, $world), $nbt);
-		}, ["Box", "minecraft:box"]);
-		$factory->register(StrategicTNT::class, function (World $world, CompoundTag $nbt): StrategicTNT {
-			return new StrategicTNT(EntityDataHelper::parseLocation($nbt, $world), $nbt);
-		}, ["StrategicTNT", "minecraft:strategic_tnt"]);
-		$factory->register(Boat::class, function (World $world, CompoundTag $nbt): Boat {
-			return new Boat(EntityDataHelper::parseLocation($nbt, $world), $nbt);
-		}, ["Boat", "minecraft:boat"]);
+        $factory->register(Lightning::class, function (World $world, CompoundTag $nbt): Lightning {
+            return new Lightning(EntityDataHelper::parseLocation($nbt, $world), $nbt);
+        }, ["Lightning", "minecraft:lightning"]);
+        $factory->register(BoxEntity::class, function (World $world, CompoundTag $nbt): BoxEntity {
+            return new BoxEntity(EntityDataHelper::parseLocation($nbt, $world), $nbt);
+        }, ["Box", "minecraft:box"]);
+        $factory->register(StrategicTNT::class, function (World $world, CompoundTag $nbt): StrategicTNT {
+            return new StrategicTNT(EntityDataHelper::parseLocation($nbt, $world), $nbt);
+        }, ["StrategicTNT", "minecraft:strategic_tnt"]);
+        $factory->register(Boat::class, function (World $world, CompoundTag $nbt): Boat {
+            return new Boat(EntityDataHelper::parseLocation($nbt, $world), $nbt);
+        }, ["Boat", "minecraft:boat"]);
 
-		// PASSIVE
+        // PASSIVE
 		$factory->register(Bat::class, function (World $world, CompoundTag $nbt): Bat {
 			return new Bat(EntityDataHelper::parseLocation($nbt, $world), $nbt);
 		}, ["Bat", "minecraft:bat"], EntityLegacyIds::BAT);
@@ -75,29 +79,29 @@ class EntityManager {
 
 		// HOSTILE
 		$factory->register(Blaze::class, function (World $world, CompoundTag $nbt): Blaze {
-			return new Blaze(EntityDataHelper::parseLocation($nbt, $world), $nbt);
-		}, ["Blaze", "minecraft:blaze"], EntityLegacyIds::BLAZE);
-		$factory->register(CaveSpider::class, function (World $world, CompoundTag $nbt): CaveSpider {
-			return new CaveSpider(EntityDataHelper::parseLocation($nbt, $world), $nbt);
-		}, ["CaveSpider", "minecraft:cave_spider"], EntityLegacyIds::CAVE_SPIDER);
-		$factory->register(Creeper::class, function (World $world, CompoundTag $nbt): Creeper {
-			return new Creeper(EntityDataHelper::parseLocation($nbt, $world), $nbt);
-		}, ["Creeper", "minecraft:creeper"], EntityLegacyIds::CREEPER);
-		$factory->register(Drowned::class, function (World $world, CompoundTag $nbt): Drowned {
-			return new Drowned(EntityDataHelper::parseLocation($nbt, $world), $nbt);
-		}, ["Drowned", "minecraft:drowned"], EntityLegacyIds::DROWNED);
-		$factory->register(ElderGuardian::class, function (World $world, CompoundTag $nbt): ElderGuardian {
-			return new ElderGuardian(EntityDataHelper::parseLocation($nbt, $world), $nbt);
-		}, ["ElderGuardian", "minecraft:elder_guardian"], EntityLegacyIds::ELDER_GUARDIAN);
+            return new Blaze(EntityDataHelper::parseLocation($nbt, $world), $nbt);
+        }, ["Blaze", "minecraft:blaze"], EntityLegacyIds::BLAZE);
+        $factory->register(CaveSpider::class, function (World $world, CompoundTag $nbt): CaveSpider {
+            return new CaveSpider(EntityDataHelper::parseLocation($nbt, $world), $nbt);
+        }, ["CaveSpider", "minecraft:cave_spider"], EntityLegacyIds::CAVE_SPIDER);
+        $factory->register(Creeper::class, function (World $world, CompoundTag $nbt): Creeper {
+            return new Creeper(EntityDataHelper::parseLocation($nbt, $world), $nbt);
+        }, ["Creeper", "minecraft:creeper"], EntityLegacyIds::CREEPER);
+        $factory->register(Drowned::class, function (World $world, CompoundTag $nbt): Drowned {
+            return new Drowned(EntityDataHelper::parseLocation($nbt, $world), $nbt);
+        }, ["Drowned", "minecraft:drowned"], EntityLegacyIds::DROWNED);
+        $factory->register(ElderGuardian::class, function (World $world, CompoundTag $nbt): ElderGuardian {
+            return new ElderGuardian(EntityDataHelper::parseLocation($nbt, $world), $nbt);
+        }, ["ElderGuardian", "minecraft:elder_guardian"], EntityLegacyIds::ELDER_GUARDIAN);
 
-        $factory->register(Slapper::class, function(World $world, CompoundTag $nbt) : Slapper{
+        $factory->register(Slapper::class, function (World $world, CompoundTag $nbt): Slapper {
             return new Slapper(Helper::parseLocation($nbt, $world), Slapper::parseSkinNBT($nbt), $nbt);
         }, ['Slapper']);
 
 
-        $factory->register(ShurikenProjectile::class, function(World $world, CompoundTag $nbt) : ShurikenProjectile{
-            return new ShurikenProjectile(Helper::parseLocation($nbt, $world), null, PotionType::WATER());
-        }, ['shuriken'], 200);
+        CustomiesEntityFactory::getInstance()->registerEntity(DynamiteEntity::class, "hiroshima:dynamite");
+        CustomiesEntityFactory::getInstance()->registerEntity(UraniumDynamiteEntity::class, "hiroshima:uranium_dynamite");
+        CustomiesEntityFactory::getInstance()->registerEntity(ShurikenEntity::class, "hiroshima:shuriken");
 
-	}
+    }
 }

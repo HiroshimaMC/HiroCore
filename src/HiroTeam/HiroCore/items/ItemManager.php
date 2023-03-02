@@ -3,7 +3,20 @@
 namespace HiroTeam\HiroCore\items;
 
 use customiesdevs\customies\item\CustomiesItemFactory;
-use HiroTeam\HiroCore\HiroCoreMain;
+use HiroTeam\HiroCore\blocks\VanillaBlockIds;
+use HiroTeam\HiroCore\entities\hostile\Blaze;
+use HiroTeam\HiroCore\entities\hostile\CaveSpider;
+use HiroTeam\HiroCore\entities\hostile\Creeper;
+use HiroTeam\HiroCore\entities\hostile\Drowned;
+use HiroTeam\HiroCore\entities\hostile\ElderGuardian;
+use HiroTeam\HiroCore\entities\passive\Bat;
+use HiroTeam\HiroCore\entities\passive\Bee;
+use HiroTeam\HiroCore\entities\passive\Cat;
+use HiroTeam\HiroCore\entities\passive\Chicken;
+use HiroTeam\HiroCore\entities\passive\Cod;
+use HiroTeam\HiroCore\entities\passive\Cow;
+use HiroTeam\HiroCore\entities\passive\Dolphin;
+use HiroTeam\HiroCore\entities\passive\Donkey;
 use HiroTeam\HiroCore\items\custom\CobbleCompressed;
 use HiroTeam\HiroCore\items\custom\dynamite\Dynamite;
 use HiroTeam\HiroCore\items\custom\dynamite\UraniumDynamite;
@@ -68,6 +81,9 @@ use HiroTeam\HiroCore\items\custom\uranium\UraniumSeedPlanter;
 use HiroTeam\HiroCore\items\custom\uranium\UraniumShovel;
 use HiroTeam\HiroCore\items\custom\uranium\UraniumSword;
 use HiroTeam\HiroCore\items\custom\uranium\UraniumUnclaimFinder;
+use HiroTeam\HiroCore\items\vanilla\Boat;
+use HiroTeam\HiroCore\items\vanilla\combat\Shield;
+use HiroTeam\HiroCore\items\vanilla\FlintAndSteel;
 use HiroTeam\HiroCore\Loader;
 use pocketmine\block\BlockFactory;
 use pocketmine\block\utils\TreeType;
@@ -95,24 +111,6 @@ use pocketmine\item\ToolTier;
 use pocketmine\math\Vector3;
 use pocketmine\utils\Config;
 use pocketmine\world\World;
-use HiroTeam\HiroCore\blocks\VanillaBlockIds;
-use HiroTeam\HiroCore\entities\hostile\Blaze;
-use HiroTeam\HiroCore\entities\hostile\CaveSpider;
-use HiroTeam\HiroCore\entities\hostile\Creeper;
-use HiroTeam\HiroCore\entities\hostile\Drowned;
-use HiroTeam\HiroCore\entities\hostile\ElderGuardian;
-use HiroTeam\HiroCore\entities\passive\Bat;
-use HiroTeam\HiroCore\entities\passive\Bee;
-use HiroTeam\HiroCore\entities\passive\Cat;
-use HiroTeam\HiroCore\entities\passive\Chicken;
-use HiroTeam\HiroCore\entities\passive\Cod;
-use HiroTeam\HiroCore\entities\passive\Cow;
-use HiroTeam\HiroCore\entities\passive\Dolphin;
-use HiroTeam\HiroCore\entities\passive\Donkey;
-use HiroTeam\HiroCore\items\vanilla\Boat;
-use HiroTeam\HiroCore\items\vanilla\combat\Shield;
-use HiroTeam\HiroCore\items\vanilla\FlintAndSteel;
-
 use const pocketmine\BEDROCK_DATA_PATH;
 
 class ItemManager {
@@ -347,7 +345,7 @@ class ItemManager {
             $name = $customItem[0];
             $name = str_replace("_", " ", $name);
             $name = ucfirst($name);
-            CustomiesItemFactory::getInstance()->registerItem($customItem[1], "customies:" . $customItem[0], $name);
+            CustomiesItemFactory::getInstance()->registerItem($customItem[1], "hiroshima:" . $customItem[0], $name);
         }
         self::$imageSizeConfig = null;
     }

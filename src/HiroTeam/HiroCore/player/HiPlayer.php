@@ -10,30 +10,15 @@ use HiroTeam\HiroCore\Loader;
 use HiroTeam\HiroCore\player\instances\home\Home;
 use HiroTeam\HiroCore\player\instances\rank\Rank;
 use pocketmine\block\BlockLegacyIds;
-use pocketmine\data\bedrock\EffectIdMap;
-use pocketmine\entity\effect\EffectInstance;
 use pocketmine\entity\effect\EffectManager;
-use pocketmine\entity\ExperienceManager;
-use pocketmine\entity\Human;
-use pocketmine\entity\HungerManager;
-use pocketmine\entity\Living;
 use pocketmine\event\entity\EntityDamageEvent;
-use pocketmine\inventory\CallbackInventoryListener;
-use pocketmine\inventory\Inventory;
-use pocketmine\inventory\PlayerEnderInventory;
-use pocketmine\inventory\PlayerInventory;
-use pocketmine\inventory\PlayerOffHandInventory;
 use pocketmine\item\Item;
 use pocketmine\lang\Translatable;
 use pocketmine\math\Vector3;
 use pocketmine\nbt\tag\CompoundTag;
-use pocketmine\nbt\tag\IntTag;
-use pocketmine\nbt\tag\ListTag;
 use pocketmine\permission\Permission;
 use pocketmine\player\Player;
 use pocketmine\Server;
-use pocketmine\utils\Binary;
-use pocketmine\utils\Limits;
 use pocketmine\world\Position;
 use pocketmine\world\sound\Sound;
 
@@ -86,7 +71,6 @@ class HiPlayer extends Player implements BasePlayer {
     private bool $isInvincible = false;
 
     public Position $lastDeathPosition;
-
 
     public function getName(): string{
         $username = $this->username;

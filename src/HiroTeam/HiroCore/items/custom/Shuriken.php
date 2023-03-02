@@ -6,17 +6,18 @@ use customiesdevs\customies\item\component\MaxStackSizeComponent;
 use customiesdevs\customies\item\CreativeInventoryInfo;
 use customiesdevs\customies\item\ItemComponents;
 use customiesdevs\customies\item\ItemComponentsTrait;
+use HiroTeam\HiroCore\entities\custom\ShurikenEntity;
 use HiroTeam\HiroCore\entities\projectile\ShurikenProjectile;
 use HiroTeam\HiroCore\items\ItemManager;
 use HiroTeam\HiroCore\utils\Format;
 use pocketmine\entity\Location;
-use pocketmine\entity\projectile\Throwable;
+use pocketmine\item\Item;
 use pocketmine\item\ItemIdentifier;
-use pocketmine\item\PotionType;
-use pocketmine\item\ProjectileItem;
+use pocketmine\item\ItemUseResult;
+use pocketmine\math\Vector3;
 use pocketmine\player\Player;
 
-class Shuriken extends ProjectileItem implements ItemComponents
+class Shuriken extends Item implements ItemComponents
 {
     use ItemComponentsTrait;
 
@@ -36,8 +37,21 @@ class Shuriken extends ProjectileItem implements ItemComponents
         return 1.5;
     }
 
-    protected function createEntity(Location $location, Player $thrower): Throwable
+    public function onClickAir(Player $player, Vector3 $directionVector): ItemUseResult
     {
-        return new ShurikenProjectile($location, $thrower, PotionType::WATER());
+        $eyesVector = $player->getEyePos();
+        $playerLocation = $player->getLocation();
+        $shuriken = new ShurikenEntity(new Location(
+            $eyesVector->getX(),
+            $eyesVector->getY(),
+            $eyesVector->getZ(),
+            $player->getWorld(),
+            $playerLocation->getYaw(),
+            $playerLocation->getPitch()
+        ), null, $player, (clone $this)->setCount(1));
+        $shuriken->setMotion($directionVector->multiply(1.5));
+        $shuriken->spawnToAll();
+        $this->pop();
+        return ItemUseResult::SUCCESS();
     }
 }

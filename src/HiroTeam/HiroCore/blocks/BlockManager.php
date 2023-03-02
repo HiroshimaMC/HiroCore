@@ -360,12 +360,12 @@ class BlockManager {
             $model = new Model([$material], "geometry.block", new Vector3(-8, 0, -8), new Vector3(16, 16, 16));
             $creativeInfo = new CreativeInventoryInfo(CreativeInventoryInfo::CATEGORY_ITEMS, CreativeInventoryInfo::CATEGORY_NATURE);
             $newBlock = $blockData[1];
-            CustomiesBlockFactory::getInstance()->registerBlock($newBlock, "customies:" . $blockData[0], $model, $creativeInfo); #1000:-745
-            $block = CustomiesBlockFactory::getInstance()->get("customies:" . $blockData[0]);
+            CustomiesBlockFactory::getInstance()->registerBlock($newBlock, "hiroshima:" . $blockData[0], $model, $creativeInfo); #1000:-745
+            $block = CustomiesBlockFactory::getInstance()->get("hiroshima:" . $blockData[0]);
             $item = $block->asItem();
             $blockId = $block->getId();
             $itemId = $item->getId();
-            Loader::getInstance()->getLogger()->info("[customies:" . $blockData[0] . "] Block id: $blockId | Item id: $itemId");
+            Loader::getInstance()->getLogger()->info("[hiroshima:" . $blockData[0] . "] Block id: $blockId | Item id: $itemId");
         }
     }
 }
