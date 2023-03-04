@@ -2,6 +2,7 @@
 
 namespace HiroTeam\HiroCore\entities\custom;
 
+use HiroTeam\HiroCore\enchantment\CustomEnchantments;
 use HiroTeam\HiroCore\items\custom\Shuriken;
 use HiroTeam\HiroCore\player\HiPlayer;
 use pocketmine\entity\Entity;
@@ -17,6 +18,7 @@ use pocketmine\player\Player;
 use pocketmine\world\particle\FlameParticle;
 use pocketmine\world\Position;
 use pocketmine\world\sound\AnvilFallSound;
+use pocketmine\world\sound\EndermanTeleportSound;
 
 class ShurikenEntity extends Arrow
 {
@@ -26,6 +28,7 @@ class ShurikenEntity extends Arrow
 
     private ?Shuriken $shuriken;
 
+    protected $gravity = 0.025;
 
     public function __construct(Location $location, ?CompoundTag $nbt = null, ?Entity $shootingEntity = null, ?Shuriken $shuriken = null)
     {
@@ -81,12 +84,11 @@ class ShurikenEntity extends Arrow
     {
         if ($event instanceof ProjectileHitEntityEvent) {
             $victim = $event->getEntityHit();
-            if (!$victim instanceof HiPlayer) return;
             $ev = new EntityDamageByEntityEvent($this->getOwningEntity() ?? $this, $victim, 16, self::DAMAGE);
             $rand = mt_rand(0, 8);
+            $position = $victim->getPosition();
+            $world = $position->getWorld();
             if ($rand === 8) {
-                $position = $victim->getPosition();
-                $world = $position->getWorld();
                 $minX = $position->getX() - 1;
                 $maxX = $position->getX() + 1;
 
@@ -106,6 +108,14 @@ class ShurikenEntity extends Arrow
                 $ev->setKnockBack(self::COMBO_KNOCKBACK);
             }
             $victim->attack($ev);
+            if ($this->shuriken->hasEnchantment($enchant = CustomEnchantments::SHURIKEN_PERMUTATION()) && $owner = $this->getOwningEntity()){
+                $victimPosition = $victim->getPosition();
+                $ownerPosition = $owner->getPosition();
+                $victim->teleport($ownerPosition);
+                $owner->teleport($victimPosition);
+                $world->addSound($victimPosition, new EndermanTeleportSound());
+                $world->addSound($ownerPosition, new EndermanTeleportSound());
+            }
         }
     }
 

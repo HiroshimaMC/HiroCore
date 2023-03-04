@@ -1,7 +1,8 @@
+
 ranks:
   - name: PLAYER
     chat: §7[§e{fac_rank}{fac_name}§7] {name} §l»§r§7 {msg}
-    nametag: §7[§e{fac_rank}{fac_name}§7]{line}§7{name}
+    nametag: §7[§e{fac_rank}{fac_name}§7]{line}§3{device}{line}§7{name}
     homes_limit: 4
     rtp_cooldown: 86400 # 24 hours
     permissions:
@@ -9,7 +10,7 @@ ranks:
 
   - name: VIP
     chat: §e[§6{fac_rank}{fac_name}§e][§6{rank}§e] §7{name} §e§l»§r§7 {msg}
-    nametag: §e[§6{fac_rank}{fac_name}§e]{line}§7{name}
+    nametag: §e[§6{fac_rank}{fac_name}§e]{line}§3{device}{line}§7{name}
     homes_limit: 7
     rtp_cooldown: 43200 # 12 hours
     permissions:
@@ -18,7 +19,7 @@ ranks:
 
   - name: VIPPLUS
     chat: §e[§6{fac_rank}{fac_name}§e][§6{rank}§e] §6{name} §e§l»§r§f {msg}
-    nametag: §e[§6{fac_rank}{fac_name}§e]{line}§6{name}
+    nametag: §e[§6{fac_rank}{fac_name}§e]{line}§3{device}{line}§6{name}
     homes_limit: 10
     rtp_cooldown: 21600 # 6 hours
     permissions:
@@ -27,7 +28,7 @@ ranks:
 
   - name: ELITE
     chat: §5[§d{fac_rank}{fac_name}§5][§d{rank}§5] §d{name} §5§l»§r§f {msg}
-    nametag: §5[§d{fac_rank}{fac_name}§5]{line}§d{name}
+    nametag: §5[§d{fac_rank}{fac_name}§5]{line}§3{device}{line}§d{name}
     homes_limit: 13
     rtp_cooldown: 10800 # 3 hours
     permissions:
@@ -38,7 +39,7 @@ ranks:
 
   - name: HELPER
     chat: §a[§2{fac_rank}{fac_name}§a][§2{rank}§a] §2{name} §a§l»§r§2 {msg}
-    nametag: §a[§2{fac_rank}{fac_name}§a]{line}§2{name}
+    nametag: §a[§2{fac_rank}{fac_name}§a]{line}§3{device}{line}§2{name}
     homes_limit: 13
     rtp_cooldown: 21600 # 12 hours
     permissions:
@@ -49,7 +50,7 @@ ranks:
 
   - name: MOD
     chat: §e[§g{fac_rank}{fac_name}§e][§g{rank}§e] §g{name} §e§l»§r§g {msg}
-    nametag: §e[§g{fac_rank}{fac_name}§e]{line}§g{name}
+    nametag: §e[§g{fac_rank}{fac_name}§e]{line}§3{device}{line}§g{name}
     permissions:
       - vip
       - vipplus
@@ -59,7 +60,7 @@ ranks:
 
   - name: ADMIN
     chat: §c[{fac_rank}{fac_name}][{rank}] {name} §l»§r§c {msg}
-    nametag: §c[{fac_rank}{fac_name}]{line}§c{name}
+    nametag: §c[{fac_rank}{fac_name}]{line}§3{device}{line}§c{name}
     permissions:
       - vip
       - vipplus

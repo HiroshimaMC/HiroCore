@@ -60,7 +60,7 @@ class RankAPI {
 		$player->getNetworkSession()->syncAvailableCommands();
         $mysql = Loader::getInstance()->getMysql();
         $mysql->executeGeneric('player.rank.update', [
-            'rank' => $player->getRank()->getName(),
+            'playerRank' => $player->getRank()->getName(),
             'xuid' => $player->getXuid()
         ]);
 	}

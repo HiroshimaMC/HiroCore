@@ -17,10 +17,10 @@ class LavaTrapSurprise extends Surprise {
 	public function activate(HiPlayer $player, Position $position): void {
 		$world = $player->getWorld();
 		$location = clone $player->getLocation();
+
 		for ($x = $location->getX() - 1; $x <= $location->getX() + 1; $x++) {
 			for ($z = $location->getZ() - 1; $z <= $location->getZ() + 1; $z++) {
 				for ($y = $location->getY() - 1; $y <= $location->getY() + 3; $y++) {
-
 					if ($x === $location->getX() && $z === $location->getZ()) {
 						$placeBlock = match ($y) {
 							$location->getY(), $location->getY() + 1, $location->getY() + 2 => VanillaBlocks::AIR(),

@@ -1,6 +1,6 @@
 <?php
 
-namespace HiroTeam\HiroCore\entities\custom;
+namespace HiroTeam\HiroCore\entities\utility;
 
 use HiroTeam\HiroCore\commands\admin\slapper\subcommands\SlapperAddCommandCommand;
 use HiroTeam\HiroCore\commands\admin\slapper\subcommands\SlapperCommandListCommand;
@@ -8,6 +8,7 @@ use HiroTeam\HiroCore\commands\admin\slapper\subcommands\SlapperDelCommandComman
 use HiroTeam\HiroCore\commands\admin\slapper\subcommands\SlapperDeleteCommand;
 use HiroTeam\HiroCore\commands\admin\slapper\subcommands\SlapperIdCommandCommand;
 use HiroTeam\HiroCore\commands\admin\slapper\subcommands\SlapperScaleCommand;
+use HiroTeam\HiroCore\enchantment\CustomEnchantments;
 use HiroTeam\HiroCore\player\HiPlayer;
 use HiroTeam\HiroCore\utils\MessageReplacer;
 use pocketmine\console\ConsoleCommandSender;
@@ -16,6 +17,7 @@ use pocketmine\entity\Location;
 use pocketmine\entity\Skin;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityDamageEvent;
+use pocketmine\item\VanillaItems;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\nbt\tag\FloatTag;
 use pocketmine\nbt\tag\StringTag;
@@ -46,6 +48,13 @@ class Slapper extends Human
         $damager = $source->getDamager();
         if (!($damager instanceof HiPlayer)) return;
 
+        $handItem = $damager->getInventory()->getItemInHand();
+        if ($handItem->getId() === VanillaItems::WOODEN_AXE()->getId() && $damager->hasPermission('admin') && $handItem->hasEnchantment(CustomEnchantments::ADMIN_AXE())){
+            $this->flagForDespawn();
+            $damager->sendTranslateMessage('SUCCESS_DEL_SLAPPER');
+            return;
+        }
+
         $playerName = $damager->getName();
         if (isset(SlapperScaleCommand::$setScale[$playerName])) {
             $this->setScale(SlapperScaleCommand::$setScale[$playerName]);
@@ -57,7 +66,7 @@ class Slapper extends Human
         if (isset(SlapperDeleteCommand::$del[$playerName])) {
             unset(SlapperDeleteCommand::$del[$playerName]);
             $damager->sendTranslateMessage('SUCCESS_DEL_SLAPPER');
-            $this->close();
+            $this->flagForDespawn();
             return;
         }
         if (isset(SlapperDelCommandCommand::$delCommand[$playerName])) {

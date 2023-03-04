@@ -3,8 +3,7 @@
 namespace HiroTeam\HiroCore\commands\admin\slapper\subcommands;
 
 use HiroTeam\HiroCore\commands\IMustIG;
-use HiroTeam\HiroCore\entities\custom\Slapper;
-use HiroTeam\HiroCore\libs\CortexPE\Commando\args\RawStringArgument;
+use HiroTeam\HiroCore\entities\utility\Slapper;
 use HiroTeam\HiroCore\libs\CortexPE\Commando\args\TextArgument;
 use HiroTeam\HiroCore\libs\CortexPE\Commando\BaseSubCommand;
 use HiroTeam\HiroCore\player\HiPlayer;

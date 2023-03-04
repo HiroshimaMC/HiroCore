@@ -24,10 +24,10 @@ class CustomShovelToolTier implements ICustomTier
 
     protected static function setup() : void{
         self::registerAll(
-            new self("uranium", 7, 2500, 5, 4),
-            new self("radium", 8, 3500, 5, 4),
-            new self("thorium", 9, 4500, 6, 4),
-            new self("isotope", 10, 5000, 6, 3),
+            new self("uranium", 7, 4000, 5, 4),
+            new self("radium", 8, 6000, 5, 4),
+            new self("thorium", 9, 9000, 6, 4),
+            new self("isotope", 10, 10000, 6, 3),
         );
     }
 

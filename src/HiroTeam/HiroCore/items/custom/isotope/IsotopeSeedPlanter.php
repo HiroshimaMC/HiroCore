@@ -18,8 +18,15 @@ class IsotopeSeedPlanter extends BaseSeedPlanter implements ItemComponents
 {
     use ItemComponentsTrait;
 
-    protected $cooldown = 0;
-    protected $radius = 3;
+    protected $cooldown = 1;
+    protected array $expension = [
+        'x1' => 2, # in front
+        'x2' => 0, # behind
+        'y1' => 0, # on top
+        'y2' => 0, # on bottom
+        'z1' => 2, # right
+        'z2' => 2 # left
+    ];
 
     public function __construct(ItemIdentifier $identifier, string $name = "Unknown")
     {

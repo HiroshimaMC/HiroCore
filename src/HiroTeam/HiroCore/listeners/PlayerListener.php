@@ -4,6 +4,7 @@ namespace HiroTeam\HiroCore\listeners;
 
 use HiroTeam\HiroCore\api\ChestRefillApi;
 use HiroTeam\HiroCore\api\TeleportAPI;
+use HiroTeam\HiroCore\api\TradeAPI;
 use HiroTeam\HiroCore\api\TranslateAPI;
 use HiroTeam\HiroCore\HiroCoreMain;
 use HiroTeam\HiroCore\tasks\basics\DelayTeleportTask;
@@ -28,12 +29,20 @@ use pocketmine\event\player\PlayerInteractEvent;
 use pocketmine\event\player\PlayerItemConsumeEvent;
 use pocketmine\event\player\PlayerItemHeldEvent;
 use pocketmine\event\player\PlayerJoinEvent;
+use pocketmine\event\player\PlayerLoginEvent;
 use pocketmine\event\player\PlayerMoveEvent;
 use pocketmine\event\player\PlayerQuitEvent;
 use pocketmine\event\server\CommandEvent;
+use pocketmine\event\server\DataPacketReceiveEvent;
 use pocketmine\item\ItemIds;
+use pocketmine\network\mcpe\JwtUtils;
+use pocketmine\network\mcpe\protocol\LoginPacket;
 use pocketmine\network\mcpe\protocol\PlaySoundPacket;
+use pocketmine\network\mcpe\protocol\SetDisplayObjectivePacket;
+use pocketmine\network\mcpe\protocol\SetScorePacket;
+use pocketmine\network\mcpe\protocol\types\ScorePacketEntry;
 use pocketmine\player\GameMode;
+use pocketmine\player\Player;
 use pocketmine\utils\Config;
 use pocketmine\world\biome\BiomeRegistry;
 use pocketmine\world\format\Chunk;
@@ -52,6 +61,8 @@ class PlayerListener extends PluginListener
 
     private Config $badwords;
     private Config $worldBorderConfig;
+
+    private array $deviceOs = [];
 
     public function __construct()
     {
@@ -131,7 +142,10 @@ class PlayerListener extends PluginListener
                 }
             }
         }
-        $deathPlayer->lastDeathPosition = clone $deathPlayer->getPosition();
+        $deathPlayer->lastDeathPosition = [
+            'timeout' => time() + HiPlayer::LAST_DEATH_POSITION_TIMEOUT,
+            'position' => clone $deathPlayer->getPosition()
+        ];
     }
 
     /**
@@ -147,6 +161,34 @@ class PlayerListener extends PluginListener
             $player->setVanished($exist, !$exist);
             VanishAPI::updateVanish($player);
         }
+
+        $pk = new SetDisplayObjectivePacket();
+        $pk->displaySlot = "sidebar";
+        $pk->objectiveName = 'test1';
+        $pk->displayName = 'test';
+        $pk->criteriaName = "dummy";
+        $pk->sortOrder = 0;
+        $player->getNetworkSession()->sendDataPacket($pk);
+        self::setLine($player, 0, "helloWorld \nhelloWorld \nhelloWorld \n");
+        self::setLine($player, 1, 'helloCity');
+        self::setLine($player, 2, 'helloBoss');
+        self::setLine($player, 3, "helloJack\nhelloJack\nhelloJack\nhelloJack\nhelloJack\nhelloJack\n");
+
+    }
+
+    public static function setLine(Player $player, int $score, string $message): void
+    {
+        $objectiveName = 'test1';
+        $entry = new ScorePacketEntry();
+        $entry->objectiveName = $objectiveName;
+        $entry->type = $entry::TYPE_FAKE_PLAYER;
+        $entry->customName = $message;
+        $entry->score = $score;
+        $entry->scoreboardId = $score;
+        $pk = new SetScorePacket();
+        $pk->type = $pk::TYPE_CHANGE;
+        $pk->entries[] = $entry;
+        $player->getNetworkSession()->sendDataPacket($pk);
     }
 
     /**
@@ -225,10 +267,10 @@ class PlayerListener extends PluginListener
             $event->setKnockBack(0.42);
             $damager->setInCombat();
             $victim->setInCombat();
-            TranslateAPI::sendTranslatedTip($damager, "ON_COMBAT_TIP", [
+            $damager->sendTranslateTip('ON_COMBAT_TIP', [
                 'second' => 10
             ]);
-            TranslateAPI::sendTranslatedTip($victim, "ON_COMBAT_TIP", [
+            $victim->sendTranslateTip('ON_COMBAT_TIP', [
                 'second' => 10
             ]);
 
@@ -402,17 +444,10 @@ class PlayerListener extends PluginListener
         }
 
         TeleportAPI::getInstance()->denyRequest($player);
+        TradeAPI::getInstance()->denyRequest($player);
         TeleportAPI::getInstance()->removeLastPosition($player);
         FactionAPI::denyAllyRequest($player);
         ChestRefillApi::getInstance()->unsetPlayer($player);
-    }
-
-    public function onEat(PlayerItemConsumeEvent $event)
-    {
-        $player = $event->getPlayer();
-        if (!$player instanceof HiPlayer) return;
-        $item = $event->getItem();
-        if ($item->getId() !== 322) return;
     }
 
     public function onMove(PlayerMoveEvent $event)
@@ -430,6 +465,26 @@ class PlayerListener extends PluginListener
                 $player->sendTranslateMessage('REACHED_WORLD_BORDER_LIMIT');
             }
         }
+    }
+
+    public function onDataPacketReceive(DataPacketReceiveEvent $event){
+        $pk = $event->getPacket();
+        if ($pk instanceof LoginPacket){
+            $data = JwtUtils::parse($pk->clientDataJwt)[1]["ThirdPartyName"];
+            $this->deviceOs[$data] = JwtUtils::parse($pk->clientDataJwt)[1]["DeviceOS"];
+        }
+    }
+
+    public function onLogin(PlayerLoginEvent $event){
+        $player = $event->getPlayer();
+        $playerName = $player->getName();
+        if (!isset($this->deviceOs[$playerName])) return;
+        /** @var HiPlayer $player */
+        if($player->isOnline()) {
+            $deviceName = HiPlayer::DEVICE_ID_NAME[$this->deviceOs[$playerName]] ?? 'Unknown';
+            $player->setDevice($deviceName);
+        }
+        unset($this->deviceOs[$playerName]);
     }
 
 }

@@ -62,8 +62,8 @@ class Rank {
 	public function getNameFormat(): string {
 		$rankName = TranslateAPI::getTranslation($this->player->getLang(), "RANK_" . $this->name);
 		return str_replace(
-			["{rank}", "{line}", "{name}", "{fac_rank}", "{fac_name}"],
-			[$rankName, "\n", $this->player->getName(), $this->player->isInFaction() ? FactionAPI::rankToStars($this->player->getFactionRank()) : "", $this->player->isInFaction() ? $this->player->getFactionName() : "..."],
+			["{rank}", "{line}", "{name}", "{fac_rank}", "{fac_name}", "{device}"],
+			[$rankName, "\n", $this->player->getName(), $this->player->isInFaction() ? FactionAPI::rankToStars($this->player->getFactionRank()) : "", $this->player->isInFaction() ? $this->player->getFactionName() : "...", $this->player->getDevice()],
 			$this->nameFormat
 		);
 	}

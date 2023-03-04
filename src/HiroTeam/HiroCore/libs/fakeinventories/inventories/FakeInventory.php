@@ -6,6 +6,7 @@ namespace HiroTeam\HiroCore\libs\fakeinventories\inventories;
 
 use HiroTeam\HiroCore\libs\fakeinventories\FakeInventoryMain;
 use HiroTeam\HiroCore\libs\fakeinventories\utils\TaskUtil;
+use HiroTeam\HiroCore\player\HiPlayer;
 use pocketmine\block\Block;
 use pocketmine\block\inventory\BlockInventory;
 use pocketmine\block\tile\Chest;
@@ -46,6 +47,7 @@ abstract class FakeInventory extends SimpleInventory implements BlockInventory
     protected string $title;
     protected int $size;
     protected bool $inventoryBehindPlayer;
+    private HiPlayer $viewer;
 
     public function __construct($title = "Fake Inventory", $size = FakeInventorySize::SMALL_CHEST, $inventoryBehindPlayer = true)
     {
@@ -88,7 +90,6 @@ abstract class FakeInventory extends SimpleInventory implements BlockInventory
             $block = $player->getWorld()->getBlock($position);
             $player->getNetworkSession()->sendDataPacket($this->blockPacket($block->getPosition(), $block));
         }
-
         parent::onClose($player);
     }
 
@@ -145,9 +146,9 @@ abstract class FakeInventory extends SimpleInventory implements BlockInventory
                 }
             }
         } else {
-            $x = round(($players[0]->x + $players[1]->x) / 2);
-            $y = round(($players[0]->y + $players[1]->y) / 2);
-            $z = round(($players[0]->z + $players[1]->z) / 2);
+            $x = round(($players[0]->getPosition()->x + $players[1]->getPosition()->x) / 2);
+            $y = round(($players[0]->getPosition()->y + $players[1]->getPosition()->y) / 2);
+            $z = round(($players[0]->getPosition()->z + $players[1]->getPosition()->z) / 2);
 
             $chestPosition = (new Vector3($x, $y, $z))->floor();
         }
@@ -179,6 +180,7 @@ abstract class FakeInventory extends SimpleInventory implements BlockInventory
 
     /**
      * @param Player[] $players
+     * only one player
      */
     public function openFor(array $players): void
     {
@@ -202,6 +204,7 @@ abstract class FakeInventory extends SimpleInventory implements BlockInventory
         foreach ($players as $player) {
             FakeInventoryMain::getInstance()->getFakeInventoryManager()->setInventory($player->getName(), $this);
             $player->setCurrentWindow($this);
+            $this->viewer = $player;
         }
     }
 
@@ -340,5 +343,22 @@ abstract class FakeInventory extends SimpleInventory implements BlockInventory
     public function hasChanged(): bool
     {
         return $this->hasChanged;
+    }
+
+    /**
+     * @return HiPlayer
+     */
+    public function getViewer(): HiPlayer
+    {
+        return $this->viewer;
+    }
+
+    protected function setItemToSlots(array $slots, Item $item, ?string $customName = null){
+        if ($customName){
+            $item->setCustomName($customName);
+        }
+        foreach ($slots as $slot){
+            $this->setItem($slot, $item);
+        }
     }
 }

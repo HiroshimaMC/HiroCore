@@ -8,7 +8,6 @@ use HiroTeam\HiroCore\entities\basic\StrategicTNT;
 use HiroTeam\HiroCore\entities\custom\dynamite\DynamiteEntity;
 use HiroTeam\HiroCore\entities\custom\dynamite\UraniumDynamiteEntity;
 use HiroTeam\HiroCore\entities\custom\ShurikenEntity;
-use HiroTeam\HiroCore\entities\custom\Slapper;
 use HiroTeam\HiroCore\entities\hostile\Blaze;
 use HiroTeam\HiroCore\entities\hostile\CaveSpider;
 use HiroTeam\HiroCore\entities\hostile\Creeper;
@@ -23,9 +22,10 @@ use HiroTeam\HiroCore\entities\passive\Cod;
 use HiroTeam\HiroCore\entities\passive\Cow;
 use HiroTeam\HiroCore\entities\passive\Dolphin;
 use HiroTeam\HiroCore\entities\passive\Donkey;
+use HiroTeam\HiroCore\entities\utility\FloatingTextEntity;
+use HiroTeam\HiroCore\entities\utility\Slapper;
 use pocketmine\data\bedrock\EntityLegacyIds;
 use pocketmine\entity\EntityDataHelper;
-use pocketmine\entity\EntityDataHelper as Helper;
 use pocketmine\entity\EntityFactory;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\world\World;
@@ -35,7 +35,6 @@ class EntityManager
 
     public static function init(): void
     {
-        /** @var EntityFactory $factory */
         $factory = EntityFactory::getInstance();
 
         $factory->register(Lightning::class, function (World $world, CompoundTag $nbt): Lightning {
@@ -95,9 +94,12 @@ class EntityManager
         }, ["ElderGuardian", "minecraft:elder_guardian"], EntityLegacyIds::ELDER_GUARDIAN);
 
         $factory->register(Slapper::class, function (World $world, CompoundTag $nbt): Slapper {
-            return new Slapper(Helper::parseLocation($nbt, $world), Slapper::parseSkinNBT($nbt), $nbt);
+            return new Slapper(EntityDataHelper::parseLocation($nbt, $world), Slapper::parseSkinNBT($nbt), $nbt);
         }, ['Slapper']);
 
+        $factory->register(FloatingTextEntity::class, function (World $world, CompoundTag $nbt): FloatingTextEntity {
+            return new FloatingTextEntity(EntityDataHelper::parseLocation($nbt, $world), $nbt);
+        }, ["FloatingText"], EntityLegacyIds::PIG);
 
         CustomiesEntityFactory::getInstance()->registerEntity(DynamiteEntity::class, "hiroshima:dynamite");
         CustomiesEntityFactory::getInstance()->registerEntity(UraniumDynamiteEntity::class, "hiroshima:uranium_dynamite");

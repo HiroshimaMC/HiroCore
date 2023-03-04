@@ -17,8 +17,15 @@ class ThoriumSeedPlanter extends BaseSeedPlanter implements ItemComponents
 {
     use ItemComponentsTrait;
 
-    protected $cooldown = 0;
-    protected $radius = 2;
+    protected $cooldown = 1;
+    protected array $expension = [
+        'x1' => 2, # in front
+        'x2' => 0, # behind
+        'y1' => 0, # on top
+        'y2' => 0, # on bottom
+        'z1' => 1, # right
+        'z2' => 1 # left
+    ];
 
     public function __construct(ItemIdentifier $identifier, string $name = "Unknown")
     {
@@ -27,6 +34,7 @@ class ThoriumSeedPlanter extends BaseSeedPlanter implements ItemComponents
         $this->initComponent($identifier = Format::itemNameToIdentifier($name), $creativeInfo);
         $size = ItemManager::getImageSizeConfig()->get($identifier);
         $this->setupRenderOffsets($size);
+        $this->addComponent(new MaxStackSizeComponent(1));
         $this->addComponent(new DurabilityComponent(CustomPickaxeToolTier::THORIUM()->getMaxDurability()));
     }
 

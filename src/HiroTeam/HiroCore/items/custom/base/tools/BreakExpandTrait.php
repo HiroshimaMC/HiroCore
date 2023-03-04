@@ -24,17 +24,17 @@ trait BreakExpandTrait
     {
         /** @var HiPlayer $player */
         $player = $event->getPlayer();
-        $drops = $this->expand($player, $event->getBlock(), $this);
+        $drops = $this->expandBreak($player, $event->getBlock(), $this);
         $event->setDrops([...$event->getDrops(), ...$drops]);
     }
 
     /**
      * @param HiPlayer $player
-     * @param Position $blockPosition
+     * @param Block $block
      * @param Item $item
      * @return Item[]
      */
-    public function expand(HiPlayer $player, Block $block, Item $item): array
+    public function expandBreak(HiPlayer $player, Block $block, Item $item): array
     {
         if (!$this->canBreak($block)) return [];
         $blockPosition = $block->getPosition();

@@ -26,7 +26,7 @@ class RcaCommand extends BaseCommand
 {
     public function __construct()
     {
-        parent::__construct('rca', 'COMMAND_USAGE_RCA');
+        parent::__construct('rca', 'COMMAND_DESCRIPTION_RCA');
         $this->setPermission('admin');
     }
 

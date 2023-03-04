@@ -3,9 +3,9 @@
 namespace HiroTeam\HiroCore\blocks\luckyBlock;
 
 
+use pocketmine\block\Block;
 use pocketmine\block\BlockBreakInfo;
 use pocketmine\block\BlockIdentifier;
-use pocketmine\block\GlazedTerracotta;
 use pocketmine\item\Item;
 use pocketmine\player\Player;
 use HiroTeam\HiroCore\blocks\luckyBlock\surprises\lucky\{
@@ -30,7 +30,7 @@ use HiroTeam\HiroCore\blocks\luckyBlock\surprises\unlucky\StrategicTntSurprise;
 use HiroTeam\HiroCore\blocks\luckyBlock\surprises\unlucky\TntSurprise;
 use HiroTeam\HiroCore\player\HiPlayer;
 
-class LuckyBlock extends GlazedTerracotta {
+class LuckyBlock extends Block {
 
 	/** @var Surprise[] */
 	private array $surprises = [];

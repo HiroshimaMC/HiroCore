@@ -2,11 +2,6 @@
 
 namespace HiroTeam\HiroCore;
 
-use customiesdevs\customies\block\CustomiesBlockFactory;
-use customiesdevs\customies\block\Material;
-use customiesdevs\customies\block\Model;
-use customiesdevs\customies\item\CreativeInventoryInfo;
-use customiesdevs\customies\item\CustomiesItemFactory;
 use HiroTeam\HiroCore\api\ChestRefillApi;
 use HiroTeam\HiroCore\api\FactionAPI;
 use HiroTeam\HiroCore\api\RankAPI;
@@ -14,11 +9,14 @@ use HiroTeam\HiroCore\api\TeleportAPI;
 use HiroTeam\HiroCore\api\TranslateAPI;
 use HiroTeam\HiroCore\api\WarpAPI;
 use HiroTeam\HiroCore\blocks\BlockManager;
+use HiroTeam\HiroCore\commands\admin\AdminAxeCommand;
+use HiroTeam\HiroCore\commands\admin\chestrefill\DelChestRefillCommand;
+use HiroTeam\HiroCore\commands\admin\chestrefill\SetChestRefillCommand;
 use HiroTeam\HiroCore\commands\admin\ClearCommand;
 use HiroTeam\HiroCore\commands\admin\ClearLag;
 use HiroTeam\HiroCore\commands\admin\DessousCommand;
-use HiroTeam\HiroCore\commands\admin\chestrefill\DelChestRefillCommand;
-use HiroTeam\HiroCore\commands\admin\chestrefill\SetChestRefillCommand;
+use HiroTeam\HiroCore\commands\admin\EnchantCommand;
+use HiroTeam\HiroCore\commands\admin\FloatingTextCommand;
 use HiroTeam\HiroCore\commands\admin\rank\RanksCommand;
 use HiroTeam\HiroCore\commands\admin\rank\SetRankCommand;
 use HiroTeam\HiroCore\commands\admin\slapper\RcaCommand;
@@ -47,14 +45,17 @@ use HiroTeam\HiroCore\commands\teleport\TpacceptCommand;
 use HiroTeam\HiroCore\commands\teleport\TpaCommand;
 use HiroTeam\HiroCore\commands\teleport\TpaHereCommand;
 use HiroTeam\HiroCore\commands\teleport\TpBackCommand;
+use HiroTeam\HiroCore\commands\trade\AcceptTradeCommand;
+use HiroTeam\HiroCore\commands\trade\TradeCommand;
 use HiroTeam\HiroCore\commands\utils\CraftCommand;
 use HiroTeam\HiroCore\commands\utils\KitCommand;
 use HiroTeam\HiroCore\commands\utils\RandomTpCommand;
 use HiroTeam\HiroCore\commands\warp\DelWarpCommand;
 use HiroTeam\HiroCore\commands\warp\SetWarpCommand;
 use HiroTeam\HiroCore\commands\warp\WarpCommand;
-use HiroTeam\HiroCore\entities\basic\StrategicTNT;
+use HiroTeam\HiroCore\enchantment\CustomEnchantments;
 use HiroTeam\HiroCore\entities\EntityManager;
+use HiroTeam\HiroCore\inventories\trade\TestInv;
 use HiroTeam\HiroCore\items\ItemManager;
 use HiroTeam\HiroCore\libs\apibossbar\API;
 use HiroTeam\HiroCore\libs\AwaitStd\AwaitStd;
@@ -78,14 +79,9 @@ use HiroTeam\HiroCore\tasks\server\ClearLagTask;
 use HiroTeam\HiroCore\tasks\server\FactionBorderTask;
 use HiroTeam\HiroCore\tile\TileManager;
 use HiroTeam\HiroCore\utils\LegacySkinAdapter;
-use pocketmine\block\Block;
-use pocketmine\block\BlockBreakInfo;
-use pocketmine\block\BlockIdentifier;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
-use pocketmine\item\ItemFactory;
-use pocketmine\item\ToolTier;
-use pocketmine\math\Vector3;
+use pocketmine\data\bedrock\EnchantmentIdMap;
 use pocketmine\network\mcpe\convert\SkinAdapterSingleton;
 use pocketmine\plugin\PluginBase;
 use pocketmine\Server;
@@ -110,9 +106,7 @@ class Loader extends PluginBase
         /** @var HiPlayer $sender */
         $commandName = $command->getName();
         if ($commandName === 'test') {
-            $location = clone $sender->getLocation();
-            $location->y += 10;
-            (new StrategicTNT($location))->spawnToAll();
+            (new TestInv($sender, $sender))->openFor([$sender]);
         }
         return true;
     }
@@ -133,6 +127,12 @@ class Loader extends PluginBase
     protected function onLoad(): void
     {
         self::$instance = $this;
+
+        $enchantmentIdMap = EnchantmentIdMap::getInstance();
+        $enchantmentIdMap->register(100, CustomEnchantments::ISOTOPE_COMPRESSED());
+        $enchantmentIdMap->register(101, CustomEnchantments::ADMIN_AXE());
+        $enchantmentIdMap->register(102, CustomEnchantments::SHURIKEN_PERMUTATION());
+
         $this->registerLib(new PacketHooker());
         $this->registerLib(new SimplePacketHandler());
         $this->registerLib(new InvMenuHandler());
@@ -216,7 +216,7 @@ class Loader extends PluginBase
 
     private function unloadCommands(): void
     {
-        $commands = ["give", "list", "ban", "ban-ip", "banlist", "checkperm", "clear", "defaultgamemode", "difficulty", "dumpmemory", "extractplugin", "gamemode", "gc", "genplugin", "kick", "kill", "listperms", "makeplugin", "me", "pardon", "pardon-ip", "particle", "plugins", "save-all", "save-off", "save-on", "say", "seed", "spawnpoint", "tell", "timings", "version", "list", "title"];
+        $commands = ["give", "list", "ban", "ban-ip", "banlist", "checkperm", "clear", "defaultgamemode", "difficulty", "dumpmemory", "extractplugin", "gamemode", "gc", "genplugin", "kick", "listperms", "makeplugin", "me", "pardon", "pardon-ip", "particle", "plugins", "save-all", "save-off", "save-on", "say", "seed", "spawnpoint", "tell", "timings", "version", "list", "title", 'enchant'];
 
         $map = Server::getInstance()->getCommandMap();
 
@@ -300,7 +300,13 @@ class Loader extends PluginBase
             new DelWarpCommand(),
             //ChestRefill,
             new SetChestRefillCommand(),
-            new DelChestRefillCommand()
+            new DelChestRefillCommand(),
+
+            new AdminAxeCommand(),
+            new FloatingTextCommand(),
+            new EnchantCommand(),
+            new TradeCommand(),
+            new AcceptTradeCommand(),
 
             // TEST
             // new TestCommand(),
@@ -317,6 +323,9 @@ class Loader extends PluginBase
 
     protected function onDisable(): void
     {
+        foreach ($this->getServer()->getOnlinePlayers() as $player){
+            $player->kick('Redémarrage');
+        }
         $this->db->waitAll();
         $this->db->close();
     }
