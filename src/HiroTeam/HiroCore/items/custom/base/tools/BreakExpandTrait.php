@@ -2,8 +2,8 @@
 
 namespace HiroTeam\HiroCore\items\custom\base\tools;
 
-use HiroTeam\HiroCore\HiroWorld;
 use HiroTeam\HiroCore\player\HiPlayer;
+use HiroTeam\HiroCore\world\HiroWorld;
 use pocketmine\block\Block;
 use pocketmine\event\block\BlockBreakEvent;
 use pocketmine\item\Item;
@@ -76,7 +76,7 @@ trait BreakExpandTrait
                         $blockPosition->getZ() === $z
                     ) continue;
                     $targetPosition = new Position($x, $y, $z, $world);
-                    if (!HiroWorld::getInstance()->canBreak($player, $targetPosition)) continue;
+                    if (!HiroWorld::getInstance()->canInteract($player, $targetPosition)) continue;
                     $targetBlock = $world->getBlock($targetPosition);
                     if (!$this->canBreak($targetBlock)) continue;
                     $drop = $targetBlock->getDrops($item);

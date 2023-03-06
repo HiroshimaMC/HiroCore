@@ -2,58 +2,24 @@
 
 namespace HiroTeam\HiroCore\listeners\items;
 
+use HiroTeam\HiroCore\items\custom\base\utility\BaseUnclaimFinder;
 use HiroTeam\HiroCore\listeners\PluginListener;
-use pocketmine\entity\effect\EffectInstance;
-use pocketmine\entity\effect\VanillaEffects;
-use pocketmine\event\player\PlayerInteractEvent;
+use HiroTeam\HiroCore\tasks\item\UnclaimFinderTask;
+use pocketmine\event\player\PlayerItemHeldEvent;
 
 class CustomItemListener extends PluginListener
 {
-    /**
-     * @var array
-     */
-    private $sticks;
 
-    /**
-     * @var array
-     */
-    private $cooldown = [];
+    public static $onUnclaimFinderTask = [];
 
-    public function __construct()
-    {
-        parent::__construct();
-        $this->sticks = [
-            '424:0' => [new EffectInstance(
-                VanillaEffects::INSTANT_HEALTH(),
-                1,
-                3,
-                false
-            ), '§aTu as bien été heal'],
-            '353:0' => [new EffectInstance(
-                VanillaEffects::SPEED(),
-                12 * 20,
-                3,
-                false
-            ), '§aTu as bien été speed']
-        ];
-
-
-    }
-
-    public function onInteract(PlayerInteractEvent $event)
-    {
+    public function onItemHeld(PlayerItemHeldEvent $event){
+        $player = $event->getPlayer();
         $item = $event->getItem();
-        $idMeta = $item->getId() .':'. $item->getMeta();
-        if (isset($this->sticks[$idMeta])) {
-            $player = $event->getPlayer();
-            $LastPlayerTime = $this->cooldown[$player->getName()] ?? 0;
-            $timeNow = time();
-            if($timeNow - $LastPlayerTime >= 5){
-                $player->getEffects()->add($this->sticks[$idMeta][0]);
-                $this->cooldown[$player->getName()] = time();
-                $player->getInventory()->removeItem($item->setCount(1));
-                $player->sendPopup($this->sticks[$idMeta][1]);
-            }
+        if (!isset(self::$onUnclaimFinderTask[$player->getName()]) && $item instanceof BaseUnclaimFinder){
+            new UnclaimFinderTask($player);
+            self::$onUnclaimFinderTask[$player->getName()] = true;
         }
     }
+
+
 }

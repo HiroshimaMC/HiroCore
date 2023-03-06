@@ -65,6 +65,7 @@ class PlayerAPI
             $player->setKitCooldown($userData["kitCooldown"], true);
             $player->setImmobile(false);
             $player->getNetworkSession()->syncAvailableCommands();
+            $player->initScoreBoard();
         }, fn(SqlError $e) => Loader::getInstance()->getLogger()->warning($e->getErrorMessage()));
     }
 

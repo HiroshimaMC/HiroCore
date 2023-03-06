@@ -161,35 +161,9 @@ class PlayerListener extends PluginListener
             $player->setVanished($exist, !$exist);
             VanishAPI::updateVanish($player);
         }
-
-        $pk = new SetDisplayObjectivePacket();
-        $pk->displaySlot = "sidebar";
-        $pk->objectiveName = 'test1';
-        $pk->displayName = 'test';
-        $pk->criteriaName = "dummy";
-        $pk->sortOrder = 0;
-        $player->getNetworkSession()->sendDataPacket($pk);
-        self::setLine($player, 0, "helloWorld \nhelloWorld \nhelloWorld \n");
-        self::setLine($player, 1, 'helloCity');
-        self::setLine($player, 2, 'helloBoss');
-        self::setLine($player, 3, "helloJack\nhelloJack\nhelloJack\nhelloJack\nhelloJack\nhelloJack\n");
-
     }
 
-    public static function setLine(Player $player, int $score, string $message): void
-    {
-        $objectiveName = 'test1';
-        $entry = new ScorePacketEntry();
-        $entry->objectiveName = $objectiveName;
-        $entry->type = $entry::TYPE_FAKE_PLAYER;
-        $entry->customName = $message;
-        $entry->score = $score;
-        $entry->scoreboardId = $score;
-        $pk = new SetScorePacket();
-        $pk->type = $pk::TYPE_CHANGE;
-        $pk->entries[] = $entry;
-        $player->getNetworkSession()->sendDataPacket($pk);
-    }
+
 
     /**
      * @param ProjectileHitEvent $event

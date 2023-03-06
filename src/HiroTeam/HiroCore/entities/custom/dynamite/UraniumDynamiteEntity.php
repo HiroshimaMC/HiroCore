@@ -12,4 +12,8 @@ class UraniumDynamiteEntity extends BaseDynamite
         return "hiroshima:uranium_dynamite";
     }
 
+    protected function getCustomDamage(): float
+    {
+        return mt_rand(18, 22);
+    }
 }

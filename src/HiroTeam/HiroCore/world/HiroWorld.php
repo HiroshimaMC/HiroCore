@@ -1,6 +1,6 @@
 <?php
 
-namespace HiroTeam\HiroCore;
+namespace HiroTeam\HiroCore\world;
 
 use HiroTeam\HiroCore\api\FactionAPI;
 use HiroTeam\HiroCore\player\HiPlayer;
@@ -14,7 +14,11 @@ class HiroWorld
 {
     use SingletonTrait;
 
-    public function canBreak(Player $player, Position $position): bool{
+    public function isArea(Position $position): bool{
+        return WorldGuard::getInstance()->getRegionFromPosition($position) !== "";
+    }
+
+    public function canInteract(Player $player, Position $position): bool{
         if ($player->hasPermission('admin')) return true;
         /** @var HiPlayer $player */
         if (($region = WorldGuard::getInstance()->getRegionFromPosition($position)) !== ""){
@@ -35,13 +39,6 @@ class HiroWorld
                 }
             }
         }
-
-        $chunkX = floor($position->getX() / 16);
-        $chunkZ = floor($position->getZ() / 16);
-        $targetClaim = FactionAPI::getClaim($position->getWorld()->getFolderName(), $chunkX, $chunkZ);
-        if ($targetClaim && $targetClaim['factionName'] !== $player->getFactionName()){
-           return false;
-        }
-        return true;
+        return FactionAPI::isPlayerClaimFromPosition($player, $position);
     }
 }

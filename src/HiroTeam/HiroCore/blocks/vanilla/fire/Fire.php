@@ -2,6 +2,8 @@
 
 namespace HiroTeam\HiroCore\blocks\vanilla\fire;
 
+use HiroTeam\HiroCore\blocks\custom\obsidian\Obsidian;
+use HiroTeam\HiroCore\blocks\vanilla\portals\Portal;
 use pocketmine\block\Air;
 use pocketmine\block\BlockBreakInfo;
 use pocketmine\block\BlockIdentifier as BID;
@@ -10,8 +12,6 @@ use pocketmine\block\Fire as PMFire;
 use pocketmine\math\Axis;
 use pocketmine\math\Facing;
 use pocketmine\world\Position;
-use HiroTeam\HiroCore\blocks\vanilla\obsidian\Obsidian;
-use HiroTeam\HiroCore\blocks\vanilla\portals\Portal;
 
 class Fire extends PMFire {
 

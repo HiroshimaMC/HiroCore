@@ -2,9 +2,7 @@
 
 namespace HiroTeam\HiroCore\items\custom\base\tools;
 
-use HiroTeam\HiroCore\HiroWorld;
 use HiroTeam\HiroCore\player\HiPlayer;
-use HiroTeam\HiroCore\utils\MessageReplacer;
 use pocketmine\block\Block;
 use pocketmine\block\BlockFactory;
 use pocketmine\item\Durable;
@@ -66,9 +64,7 @@ abstract class BaseSeedPlanter extends Durable
         foreach ($seeds as $seedId) {
             if (!in_array($seedId, $this->allowedSeed)) continue;
             $seedItem = ItemFactory::getInstance()->get($seedId);
-            var_dump($seedId);
             if ($playerInventory->contains($seedItem)) {
-                var_dump('pass ' . $seedId);
                 $targetSeed = $seedId;
                 $playerInventory->removeItem($seedItem);
                 break;

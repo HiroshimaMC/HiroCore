@@ -13,6 +13,8 @@ use HiroTeam\HiroCore\utils\Format;
 
 class FSetHomeCommand extends BaseSubCommand implements IMustIG, InFaction {
 
+    private const ALLOWED_WORLDS = ['Faction'];
+
 	public function __construct() {
 		parent::__construct("sethome", "COMMAND_DESCRIPTION_F_SET_HOME");
 	}
@@ -23,7 +25,10 @@ class FSetHomeCommand extends BaseSubCommand implements IMustIG, InFaction {
 			$sender->sendTranslateMessage("FACTION_MUST_BE_LEADER");
 			return;
 		}
-
+        if (!in_array($sender->getWorld()->getFolderName(), self::ALLOWED_WORLDS)){
+            $sender->sendTranslateMessage('BASIC_EXCEPTION_WORLD_NOT_ALLOWED', ['worlds' => implode(', ', self::ALLOWED_WORLDS)]);
+            return;
+        }
 		$home = FactionAPI::getHome($sender->getFactionName(), $args["home"]);
 		if (!is_null($home)) {
 			$sender->sendTranslateMessage("FACTION_HOME_ALREADY_EXIST", ["home" => $args["home"]]);

@@ -78,7 +78,7 @@ class DelayTeleportTask extends Task {
 		$this->time--;
 	}
 
-    private function cancel(bool $isFailed = true){
+    protected function cancel(bool $isFailed = true){
         if ($isFailed){
             $this->player->getEffects()->remove(VanillaEffects::BLINDNESS());
             $this->player->sendSound(new NoteSound(NoteInstrument::DOUBLE_BASS(), 10));

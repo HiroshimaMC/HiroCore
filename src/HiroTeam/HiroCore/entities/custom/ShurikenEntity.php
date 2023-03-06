@@ -10,6 +10,7 @@ use pocketmine\entity\EntitySizeInfo;
 use pocketmine\entity\Location;
 use pocketmine\entity\projectile\Arrow;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
+use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\event\entity\EntityItemPickupEvent;
 use pocketmine\event\entity\ProjectileHitEntityEvent;
 use pocketmine\event\entity\ProjectileHitEvent;
@@ -122,5 +123,13 @@ class ShurikenEntity extends Arrow
     protected function getInitialSizeInfo(): EntitySizeInfo
     {
         return new EntitySizeInfo(0.25, 0.25);
+    }
+
+    public function attack(EntityDamageEvent $source) : void{
+        if ($source->getCause() === EntityDamageEvent::CAUSE_ENTITY_EXPLOSION){
+            $this->flagForDespawn();
+        } else {
+            parent::attack($source);
+        }
     }
 }

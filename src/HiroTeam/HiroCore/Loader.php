@@ -50,6 +50,7 @@ use HiroTeam\HiroCore\commands\trade\TradeCommand;
 use HiroTeam\HiroCore\commands\utils\CraftCommand;
 use HiroTeam\HiroCore\commands\utils\KitCommand;
 use HiroTeam\HiroCore\commands\utils\RandomTpCommand;
+use HiroTeam\HiroCore\commands\utils\TestCommand;
 use HiroTeam\HiroCore\commands\warp\DelWarpCommand;
 use HiroTeam\HiroCore\commands\warp\SetWarpCommand;
 use HiroTeam\HiroCore\commands\warp\WarpCommand;
@@ -75,6 +76,7 @@ use HiroTeam\HiroCore\listeners\ServerListener;
 use HiroTeam\HiroCore\listeners\ShieldListener;
 use HiroTeam\HiroCore\player\HiPlayer;
 use HiroTeam\HiroCore\tasks\server\BroadcastAdsTask;
+use HiroTeam\HiroCore\tasks\server\ClearCacheTask;
 use HiroTeam\HiroCore\tasks\server\ClearLagTask;
 use HiroTeam\HiroCore\tasks\server\FactionBorderTask;
 use HiroTeam\HiroCore\tile\TileManager;
@@ -90,7 +92,6 @@ use Webmozart\PathUtil\Path;
 class Loader extends PluginBase
 {
     const SERVER_NAME = 'Faction';
-
     private static Loader $instance;
 
     /** @var PluginLib[] */
@@ -106,7 +107,7 @@ class Loader extends PluginBase
         /** @var HiPlayer $sender */
         $commandName = $command->getName();
         if ($commandName === 'test') {
-            (new TestInv($sender, $sender))->openFor([$sender]);
+           $sender->getInventory()->getItemInHand()->onUse($sender);
         }
         return true;
     }
@@ -309,7 +310,7 @@ class Loader extends PluginBase
             new AcceptTradeCommand(),
 
             // TEST
-            // new TestCommand(),
+            //new TestCommand(),
             // new Test2Command()
         ]);
     }
@@ -319,6 +320,7 @@ class Loader extends PluginBase
         new BroadcastAdsTask();
         new FactionBorderTask();
         new ClearLagTask();
+        new ClearCacheTask();
     }
 
     protected function onDisable(): void

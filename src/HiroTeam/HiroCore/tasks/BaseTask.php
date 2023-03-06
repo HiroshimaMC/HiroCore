@@ -15,4 +15,8 @@ abstract class BaseTask extends Task {
 	 * @return int
 	 */
 	public abstract function getTick(): int;
+
+    protected function cancel(): void{
+        $this->getHandler()->cancel();
+    }
 }

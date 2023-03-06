@@ -21,6 +21,7 @@ use pocketmine\network\mcpe\protocol\types\entity\EntityLink;
 use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataFlags;
 use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataProperties;
 use pocketmine\network\mcpe\protocol\types\entity\IntMetadataProperty;
+use pocketmine\network\mcpe\protocol\types\entity\PropertySyncData;
 use pocketmine\player\Player;
 use pocketmine\Server;
 use HiroTeam\HiroCore\items\vanilla\Boat as BoatItem;
@@ -49,7 +50,9 @@ class Boat extends Entity {
 
 	protected function initEntity(CompoundTag $nbt): void {
 		parent::initEntity($nbt);
-		$woodId = $nbt->getInt(self::TAG_WOOD_ID, TreeType::OAK()->id());
+        var_dump('new boat');
+
+        $woodId = $nbt->getInt(self::TAG_WOOD_ID, TreeType::OAK()->id());
 		if ($woodId > 5 || $woodId < 0) $woodId = TreeType::OAK()->id();
 		$this->setWoodId($woodId);
 		$this->setMaxHealth(4);
@@ -88,10 +91,10 @@ class Boat extends Entity {
 			$this->location->pitch,
 			$this->location->yaw,
 			$this->location->yaw, //TODO: head yaw
-			array_map(function (Attribute $attr): NetworkAttribute {
-				return new NetworkAttribute($attr->getId(), $attr->getMinValue(), $attr->getMaxValue(), $attr->getValue(), $attr->getDefaultValue());
-			}, $this->attributeMap->getAll()),
+            0,
+            $this->getAttributeMap()->getAll(),
 			$this->getAllNetworkData(),
+            new PropertySyncData([], []),
 			$this->rider ? [new EntityLink($this->id, $this->rider->getId(), EntityLink::TYPE_RIDER, true, true)] : []
 		));
 	}

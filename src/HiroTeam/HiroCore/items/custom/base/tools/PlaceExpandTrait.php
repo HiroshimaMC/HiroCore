@@ -2,8 +2,8 @@
 
 namespace HiroTeam\HiroCore\items\custom\base\tools;
 
-use HiroTeam\HiroCore\HiroWorld;
 use HiroTeam\HiroCore\player\HiPlayer;
+use HiroTeam\HiroCore\world\HiroWorld;
 use pocketmine\block\Block;
 use pocketmine\item\Durable;
 use pocketmine\player\Player;
@@ -60,7 +60,7 @@ trait PlaceExpandTrait
                         $position->getZ() === $z
                     ) continue;
                     $targetPosition = new Position($x, $y, $z, $world);
-                    if (!HiroWorld::getInstance()->canBreak($player, $targetPosition)) continue;
+                    if (!HiroWorld::getInstance()->canInteract($player, $targetPosition)) continue;
                     $targetBlock = $world->getBlock($targetPosition);
                     if (!$canReplaceBlock && $targetBlock->getId() !== 0) continue;
                     $blockToPlace = $this->getBlockToPlace($player, $targetPosition);

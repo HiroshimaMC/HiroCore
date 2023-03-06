@@ -12,12 +12,18 @@ use HiroTeam\HiroCore\utils\Format;
 
 class SetHomeCommand extends BaseCommand implements IMustIG {
 
+    private const ALLOWED_WORLDS = ['Faction', 'Minage'];
+
 	public function __construct() {
 		parent::__construct("sethome", "COMMAND_DESCRIPTION_SET_HOME", ["seth"]);
 	}
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args): void {
-		/** @var HiPlayer $sender */
+        /** @var HiPlayer $sender */
+        if (!in_array($sender->getWorld()->getFolderName(), self::ALLOWED_WORLDS)){
+            $sender->sendTranslateMessage('BASIC_EXCEPTION_WORLD_NOT_ALLOWED', ['worlds' => implode(', ', self::ALLOWED_WORLDS)]);
+            return;
+        }
 		$home = $sender->getHome($args["home"]);
 		if (!is_null($home)) {
 			$sender->sendTranslateMessage("HOME_ALREADY_EXIST", ["home" => $args["home"]]);

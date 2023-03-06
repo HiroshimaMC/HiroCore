@@ -6,18 +6,22 @@ use customiesdevs\customies\item\component\MaxStackSizeComponent;
 use customiesdevs\customies\item\CreativeInventoryInfo;
 use customiesdevs\customies\item\ItemComponents;
 use customiesdevs\customies\item\ItemComponentsTrait;
+use HiroTeam\HiroCore\items\custom\base\tiers\CustomUnclaimFinderTier;
+use HiroTeam\HiroCore\items\custom\base\utility\BaseUnclaimFinder;
 use HiroTeam\HiroCore\items\ItemManager;
 use HiroTeam\HiroCore\utils\Format;
 use pocketmine\item\Item;
 use pocketmine\item\ItemIdentifier;
 
-class RadiumUnclaimFinder extends Item implements ItemComponents
+class RadiumUnclaimFinder extends BaseUnclaimFinder implements ItemComponents
 {
     use ItemComponentsTrait;
 
+    protected int $chunkRadius = 15;
+
     public function __construct(ItemIdentifier $identifier, string $name = "Unknown")
     {
-        parent::__construct(new ItemIdentifier(827, 0), $name);
+        parent::__construct(new ItemIdentifier(827, 0), $name, CustomUnclaimFinderTier::RADIUM());
         $creativeInfo = new CreativeInventoryInfo(CreativeInventoryInfo::CATEGORY_EQUIPMENT, CreativeInventoryInfo::GROUP_ANVIL);
         $this->initComponent($identifier = Format::itemNameToIdentifier($name), $creativeInfo);
         $size = ItemManager::getImageSizeConfig()->get($identifier);

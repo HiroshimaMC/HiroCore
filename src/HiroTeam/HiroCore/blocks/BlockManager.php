@@ -6,6 +6,12 @@ use customiesdevs\customies\block\CustomiesBlockFactory;
 use customiesdevs\customies\block\Material;
 use customiesdevs\customies\block\Model;
 use customiesdevs\customies\item\CreativeInventoryInfo;
+use HiroTeam\HiroCore\blocks\custom\base\BaseDurabilityObsidian;
+use HiroTeam\HiroCore\blocks\custom\drawer\DiamondDrawerBlock;
+use HiroTeam\HiroCore\blocks\custom\drawer\DrawerBlock;
+use HiroTeam\HiroCore\blocks\custom\drawer\RadiumDrawerBlock;
+use HiroTeam\HiroCore\blocks\custom\drawer\UraniumDrawerBlock;
+use HiroTeam\HiroCore\blocks\custom\obsidian\Obsidian;
 use HiroTeam\HiroCore\blocks\luckyBlock\LuckyBlock;
 use HiroTeam\HiroCore\blocks\vanilla\basalt\Basalt;
 use HiroTeam\HiroCore\blocks\vanilla\basalt\PolishedBasalt;
@@ -29,7 +35,6 @@ use HiroTeam\HiroCore\blocks\vanilla\misc\Conduit;
 use HiroTeam\HiroCore\blocks\vanilla\netherrack\Nylium;
 use HiroTeam\HiroCore\blocks\vanilla\netherrack\WarpedNylium;
 use HiroTeam\HiroCore\blocks\vanilla\obsidian\CryingObsidian;
-use HiroTeam\HiroCore\blocks\vanilla\obsidian\Obsidian;
 use HiroTeam\HiroCore\blocks\vanilla\ores\NetherGoldOre;
 use HiroTeam\HiroCore\blocks\vanilla\sign\FloorSign;
 use HiroTeam\HiroCore\blocks\vanilla\sign\WallSign;
@@ -52,7 +57,6 @@ use pocketmine\block\BlockBreakInfo as BBI;
 use pocketmine\block\BlockFactory;
 use pocketmine\block\BlockIdentifier;
 use pocketmine\block\BlockIdentifierFlattened;
-use pocketmine\block\BlockLegacyIdHelper;
 use pocketmine\block\BlockLegacyIds;
 use pocketmine\block\BlockToolType;
 use pocketmine\block\Door;
@@ -62,7 +66,6 @@ use pocketmine\block\Opaque;
 use pocketmine\block\Stair;
 use pocketmine\block\StonePressurePlate;
 use pocketmine\block\tile\Sign as TileSign;
-use pocketmine\block\utils\DyeColor;
 use pocketmine\block\utils\SlabType;
 use pocketmine\block\utils\TreeType;
 use pocketmine\block\Wall;
@@ -330,7 +333,7 @@ class BlockManager {
         $blocksData = [
             [
                 'renforced_obsidian',
-                fn() => new Block(new BlockIdentifier(1000, 0), 'Renforced obsidian', new BBI(60, BlockToolType::PICKAXE, CustomPickaxeToolTier::URANIUM()->getHarvestLevel(), 6000))
+                fn() => new Block(new BlockIdentifier(1000, 0), 'Renforced obsidian', new BBI(60, BlockToolType::PICKAXE, CustomPickaxeToolTier::URANIUM()->getHarvestLevel(), BaseDurabilityObsidian::DEFAULT_BLAST_RESISTANCE))
             ],
             [
                 'isotope_block',
@@ -364,21 +367,31 @@ class BlockManager {
                 'uranium_ore',
                 fn() => new Block(new BlockIdentifier(1008, 0), 'Uranium ore', new BBI(3, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel()))
             ],
+
+            #drawer
             [
                 'drawer',
-                fn() => new Block(new BlockIdentifier(1009, 0), 'Drawer', new BBI(3.5)),
+                fn() => new DrawerBlock(new BlockIdentifier(1009, 0), 'Drawer', new BBI(3.5)),
                 [
                     new Material(Material::TARGET_UP, "drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_DOWN, "drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
-                    new Material(Material::TARGET_NORTH, "drawer_front", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_NORTH, "drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_EAST, "drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
-                    new Material(Material::TARGET_SOUTH, "drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_SOUTH, "drawer_front", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_WEST, "drawer_side", Material::RENDER_METHOD_ALPHA_TEST)
                 ]
             ],
             [
                 'drawer_packed',
-                fn() => new Block(new BlockIdentifier(1010, 0), 'Drawer', new BBI(3.5))
+                fn() => new Block(new BlockIdentifier(1010, 0), 'Drawer packed', new BBI(3.5)),
+                [
+                    new Material(Material::TARGET_UP, "drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_DOWN, "drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_NORTH, "drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_EAST, "drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_SOUTH, "drawer_front_packed", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_WEST, "drawer_side", Material::RENDER_METHOD_ALPHA_TEST)
+                ]
             ],
             [
                 'cave_block',
@@ -391,6 +404,81 @@ class BlockManager {
             [
                 'elevator',
                 fn() => new Block(new BlockIdentifier(1013, 0), 'Elevator', new BBI(3, BlockToolType::PICKAXE, ToolTier::IRON()->getHarvestLevel()))
+            ],
+            #diamond drawer
+            [
+                'diamond_drawer',
+                fn() => new DiamondDrawerBlock(new BlockIdentifier(1014, 0), 'Diamond drawer', new BBI(3.5)),
+                [
+                    new Material(Material::TARGET_UP, "diamond_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_DOWN, "diamond_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_NORTH, "diamond_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_EAST, "diamond_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_SOUTH, "diamond_drawer_front", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_WEST, "diamond_drawer_side", Material::RENDER_METHOD_ALPHA_TEST)
+                ]
+            ],
+            [
+                'diamond_drawer_packed',
+                fn() => new Block(new BlockIdentifier(1015, 0), 'Diamond drawer packed', new BBI(3.5)),
+                [
+                    new Material(Material::TARGET_UP, "diamond_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_DOWN, "diamond_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_NORTH, "diamond_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_EAST, "diamond_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_SOUTH, "diamond_drawer_front_packed", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_WEST, "diamond_drawer_side", Material::RENDER_METHOD_ALPHA_TEST)
+                ]
+            ],
+            #uranium drawer
+            [
+                'uranium_drawer',
+                fn() => new UraniumDrawerBlock(new BlockIdentifier(1016, 0), 'Uranium drawer', new BBI(3.5)),
+                [
+                    new Material(Material::TARGET_UP, "uranium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_DOWN, "uranium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_NORTH, "uranium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_EAST, "uranium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_SOUTH, "uranium_drawer_front", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_WEST, "uranium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST)
+                ]
+            ],
+            [
+                'uranium_drawer_packed',
+                fn() => new Block(new BlockIdentifier(1017, 0), 'Uranium drawer packed', new BBI(3.5)),
+                [
+                    new Material(Material::TARGET_UP, "uranium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_DOWN, "uranium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_NORTH, "uranium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_EAST, "uranium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_SOUTH, "uranium_drawer_front_packed", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_WEST, "uranium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST)
+                ]
+            ],
+            #radium drawer
+            [
+                'radium_drawer',
+                fn() => new RadiumDrawerBlock(new BlockIdentifier(1018, 0), 'Radium drawer', new BBI(3.5)),
+                [
+                    new Material(Material::TARGET_UP, "radium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_DOWN, "radium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_NORTH, "radium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_EAST, "radium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_SOUTH, "radium_drawer_front", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_WEST, "radium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST)
+                ]
+            ],
+            [
+                'radium_drawer_packed',
+                fn() => new Block(new BlockIdentifier(1019, 0), 'Radium drawer packed', new BBI(3.5)),
+                [
+                    new Material(Material::TARGET_UP, "radium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_DOWN, "radium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_NORTH, "radium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_EAST, "radium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_SOUTH, "radium_drawer_front_packed", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_WEST, "radium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST)
+                ]
             ],
         ];
 

@@ -371,6 +371,16 @@ class FactionAPI {
 		return null;
 	}
 
+    public static function isPlayerClaimFromPosition(HiPlayer $player, Position $position): bool{
+        $chunkX = floor($position->getX() / 16);
+        $chunkZ = floor($position->getZ() / 16);
+        $targetClaim = self::getClaim($position->getWorld()->getFolderName(), $chunkX, $chunkZ);
+        if ($targetClaim && $targetClaim['factionName'] !== $player->getFactionName()){
+            return false;
+        }
+        return true;
+    }
+
 	/**
 	 * @param string $factionName
 	 * @return array

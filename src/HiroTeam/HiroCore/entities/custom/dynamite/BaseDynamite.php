@@ -3,7 +3,9 @@
 namespace HiroTeam\HiroCore\entities\custom\dynamite;
 
 use HiroTeam\HiroCore\Loader;
+use HiroTeam\HiroCore\world\CustomExplosion;
 use pocketmine\block\Block;
+use pocketmine\block\Water;
 use pocketmine\entity\Entity;
 use pocketmine\entity\EntitySizeInfo;
 use pocketmine\entity\Explosive;
@@ -14,12 +16,11 @@ use pocketmine\math\Vector3;
 use pocketmine\nbt\tag\CompoundTag;
 use pocketmine\scheduler\ClosureTask;
 use pocketmine\timings\Timings;
-use pocketmine\world\Explosion;
+use pocketmine\world\sound\IgniteSound;
 
 abstract class BaseDynamite extends Throwable implements Explosive
 {
     protected float $explosionSize = 4;
-    protected int $time = 5;
 
     private Entity $entityHit;
 
@@ -33,14 +34,26 @@ abstract class BaseDynamite extends Throwable implements Explosive
             Loader::getInstance()->getScheduler()->scheduleDelayedTask(new ClosureTask(function () use ($dynamite) {
                 if ($dynamite->isClosed()) return;
                 $dynamite->explode();
-            }), $this->time * 20);
+            }), mt_rand(2.5, 5) * 20);
+            Loader::getInstance()->getScheduler()->scheduleDelayedTask(new ClosureTask(function () use ($dynamite) {
+                $dynamite->broadcastSound(new IgniteSound());
+            }), 20);
+
         }
     }
 
     public function explode(): void
     {
-        $explosion = new Explosion($this->getPosition(), $this->explosionSize, $this);
-        $explosion->explodeA();
+        $isWater = false;
+        foreach ($this->getBlocksAroundWithEntityInsideActions() as $block) {
+            if ($block instanceof Water) {
+                $isWater = true;
+            }
+        }
+        $explosion = new CustomExplosion($this->getPosition(), $this->explosionSize, $this, $this->getCustomDamage());
+        if (!$isWater){
+            $explosion->explodeA();
+        }
         $explosion->explodeB();
         $this->flagForDespawn();
     }
@@ -126,4 +139,33 @@ abstract class BaseDynamite extends Throwable implements Explosive
         $this->entityHit = $entityHit;
     }
 
+    protected function checkBlockIntersections(): void
+    {
+        $vectors = [];
+        $isWater = false;
+        foreach ($this->getBlocksAroundWithEntityInsideActions() as $block) {
+            if ($block instanceof Water) {
+                $isWater = true;
+            }
+
+            if (!$block->onEntityInside($this)) {
+                $this->blocksAround = null;
+            }
+            if (($v = $block->addVelocityToEntity($this)) !== null) {
+                $vectors[] = $v;
+            }
+        }
+
+        if ($isWater) {
+            $this->setMotion(new Vector3(0,0,0));
+        } else{
+            $vector = Vector3::sum(...$vectors);
+            if ($vector->lengthSquared() > 0) {
+                $d = 0.2;
+                $this->motion = $this->motion->addVector($vector->normalize()->multiply($d));
+            }
+        }
+    }
+
+    abstract protected function getCustomDamage(): float;
 }

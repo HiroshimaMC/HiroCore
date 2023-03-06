@@ -12,7 +12,7 @@ use HiroTeam\HiroCore\utils\Time;
 class RandomTpCommand extends BaseCommand implements IMustIG {
 
 	/** @var string[] */
-	private const RTP_WORLD = ["Faction"];
+	private const ALLOWED_WORLDS = ["Faction"];
 
 	/** @var int */
 	private const RTP_SIZE = 1500;
@@ -37,10 +37,10 @@ class RandomTpCommand extends BaseCommand implements IMustIG {
 			}
 		}
 		$level = $sender->getWorld();
-		if (!in_array($level->getFolderName(), self::RTP_WORLD)) {
-			$sender->sendTranslateMessage("RTP_NOT_ALLOWED");
-			return;
-		}
+        if (!in_array($level->getFolderName(), self::ALLOWED_WORLDS)){
+            $sender->sendTranslateMessage('BASIC_EXCEPTION_WORLD_NOT_ALLOWED', ['worlds' => implode(', ', self::ALLOWED_WORLDS)]);
+            return;
+        }
 
 		$x = rand(100, self::RTP_SIZE);
 		$z = rand(100, self::RTP_SIZE);

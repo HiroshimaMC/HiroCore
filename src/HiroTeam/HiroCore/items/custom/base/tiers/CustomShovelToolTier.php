@@ -10,10 +10,10 @@ use pocketmine\utils\EnumTrait;
  * @see build/generate-registry-annotations.php
  * @generate-registry-docblock
  *
- * @method static CustomPickaxeToolTier URANIUM()
- * @method static CustomPickaxeToolTier RADIUM()
- * @method static CustomPickaxeToolTier THORIUM()
- * @method static CustomPickaxeToolTier ISOTOPE()
+ * @method static CustomShovelToolTier URANIUM()
+ * @method static CustomShovelToolTier RADIUM()
+ * @method static CustomShovelToolTier THORIUM()
+ * @method static CustomShovelToolTier ISOTOPE()
  */
 
 class CustomShovelToolTier implements ICustomTier

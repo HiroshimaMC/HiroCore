@@ -18,7 +18,7 @@ class Boat extends PMBoat {
 	public function __construct(TreeType $treeType) {
 		parent::__construct(new ItemIdentifier(ItemIds::BOAT, $treeType->getMagicNumber()), "Boat", $treeType);
 		$this->name = $this->getVanillaName();
-	}
+    }
 
 	public function getVanillaName(): string {
 		$names = [
