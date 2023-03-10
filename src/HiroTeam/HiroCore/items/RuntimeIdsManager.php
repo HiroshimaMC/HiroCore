@@ -11,6 +11,7 @@ use ReflectionClass;
 use HiroTeam\HiroCore\blocks\VanillaBlockIds;
 
 use const pocketmine\BEDROCK_DATA_PATH;
+use const pocketmine\BEDROCK_ITEM_UPGRADE_SCHEMA_PATH;
 
 class RuntimeIdsManager {
 
@@ -69,7 +70,7 @@ class RuntimeIdsManager {
 		$value2 = $property2->getValue(ItemTranslator::getInstance());
 
 		$runtimeIds = json_decode(file_get_contents(BEDROCK_DATA_PATH . 'required_item_list.json'), true);
-		$itemIds = json_decode(file_get_contents(BEDROCK_DATA_PATH . 'item_id_map.json'), true);
+		$itemIds = json_decode(file_get_contents(BEDROCK_ITEM_UPGRADE_SCHEMA_PATH . 'item_legacy_id_map.json'), true);
 
 		foreach (self::RUNTIME_IDS as $name => $id) {
 			$itemIds[$name] = $id[0];

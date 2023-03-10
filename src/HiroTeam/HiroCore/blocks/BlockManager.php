@@ -5,10 +5,10 @@ namespace HiroTeam\HiroCore\blocks;
 use customiesdevs\customies\block\CustomiesBlockFactory;
 use customiesdevs\customies\block\Material;
 use customiesdevs\customies\block\Model;
-use customiesdevs\customies\item\CreativeInventoryInfo;
 use HiroTeam\HiroCore\blocks\custom\base\BaseDurabilityObsidian;
 use HiroTeam\HiroCore\blocks\custom\drawer\DiamondDrawerBlock;
 use HiroTeam\HiroCore\blocks\custom\drawer\DrawerBlock;
+use HiroTeam\HiroCore\blocks\custom\drawer\DrawerPackedBlock;
 use HiroTeam\HiroCore\blocks\custom\drawer\RadiumDrawerBlock;
 use HiroTeam\HiroCore\blocks\custom\drawer\UraniumDrawerBlock;
 use HiroTeam\HiroCore\blocks\custom\obsidian\Obsidian;
@@ -36,6 +36,7 @@ use HiroTeam\HiroCore\blocks\vanilla\netherrack\Nylium;
 use HiroTeam\HiroCore\blocks\vanilla\netherrack\WarpedNylium;
 use HiroTeam\HiroCore\blocks\vanilla\obsidian\CryingObsidian;
 use HiroTeam\HiroCore\blocks\vanilla\ores\NetherGoldOre;
+use HiroTeam\HiroCore\blocks\vanilla\portals\Portal;
 use HiroTeam\HiroCore\blocks\vanilla\sign\FloorSign;
 use HiroTeam\HiroCore\blocks\vanilla\sign\WallSign;
 use HiroTeam\HiroCore\blocks\vanilla\slabs\Slab;
@@ -50,6 +51,7 @@ use HiroTeam\HiroCore\items\RuntimeIdsManager;
 use HiroTeam\HiroCore\items\VanillaItemsIds;
 use HiroTeam\HiroCore\Loader;
 use HiroTeam\HiroCore\resources\Resources;
+use HiroTeam\HiroCore\tile\custom\drawer\DrawerTile;
 use HiroTeam\HiroCore\tile\vanilla\Campfire as TileCampfire;
 use HiroTeam\HiroCore\tile\vanilla\Conduit as TileConduit;
 use pocketmine\block\Block;
@@ -74,15 +76,16 @@ use pocketmine\block\WoodenTrapdoor;
 use pocketmine\inventory\CreativeInventory;
 use pocketmine\item\StringToItemParser;
 use pocketmine\item\ToolTier;
-use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\convert\RuntimeBlockMapping;
 use pocketmine\scheduler\AsyncTask;
 use pocketmine\Server;
 use ReflectionMethod;
 
-class BlockManager {
+class BlockManager
+{
 
-    public static function init(): void {
+    public static function init(): void
+    {
         self::initializeRuntimeIds();
         self::initCustomBlock();
         RuntimeIdsManager::registerAllBlocks();
@@ -90,7 +93,7 @@ class BlockManager {
         /** @var BlockFactory $factory */
         $factory = BlockFactory::getInstance();
         $parser = StringToItemParser::getInstance();
-        foreach ([new Fire(), new Obsidian()] as $block) {
+        foreach ([new Fire(), new Obsidian(), new Portal()] as $block) {
             $factory->register($block, true);
             $parser->override($block->getName(), fn(string $input) => $block->asItem());
         }
@@ -205,6 +208,7 @@ class BlockManager {
         self::registerBlock(new SoulTorch(new BlockIdentifier(VanillaBlockIds::SOUL_TORCH, 0, VanillaItemsIds::SOUL_TORCH), "Soul Torch", BBI::instant()));
         self::registerBlock(new SoulLantern(new BlockIdentifier(VanillaBlockIds::SOUL_LANTERN, 0, VanillaItemsIds::SOUL_LANTERN), "Soul Lantern", new BBI(3.5, BlockToolType::PICKAXE, ToolTier::WOOD()->getHarvestLevel(), 3.5)));
         self::registerBlock(new SoulFire(new BlockIdentifier(VanillaBlockIds::SOUL_FIRE, 0, VanillaItemsIds::SOUL_FIRE), "Soul Fire", BBI::instant()), true, false);
+       // self::registerBlock(new Portal(new BlockIdentifier(VanillaBlockIds::PORTAL, 0, 90), "Nether portal", BBI::instant()), true, false);
 
         self::registerBlock(new WarpedNetherWart(new BlockIdentifier(VanillaBlockIds::WARPED_WART, 0, VanillaItemsIds::WARPED_WART), "Warped Wart Block", new BBI(1, BlockToolType::HOE, 0, 5)));
 
@@ -277,19 +281,21 @@ class BlockManager {
         self::registerBlock(new Conduit(new BlockIdentifier(VanillaBlockIds::CONDUIT, 0, VanillaItemsIds::CONDUIT, TileConduit::class), "Conduit", new BBI(3, BlockToolType::PICKAXE)));
 
         // FARMING
-        self::registerBlock(new Composter(new BlockIdentifier(VanillaBlockIds::COMPOSTER,0,VanillaItemsIds::COMPOSTER)));
+        self::registerBlock(new Composter(new BlockIdentifier(VanillaBlockIds::COMPOSTER, 0, VanillaItemsIds::COMPOSTER)));
 
         Server::getInstance()->getAsyncPool()->addWorkerStartHook(function (int $worker): void {
             Server::getInstance()->getAsyncPool()->submitTaskToWorker(new class() extends AsyncTask {
 
-                public function onRun(): void {
+                public function onRun(): void
+                {
                     BlockManager::initializeRuntimeIds();
                 }
             }, $worker);
         });
     }
 
-    public static function registerBlock(Block $block, bool $registerToParser = true, bool $addToCreative = true): void {
+    public static function registerBlock(Block $block, bool $registerToParser = true, bool $addToCreative = true): void
+    {
         BlockFactory::getInstance()->register($block, true);
         if ($addToCreative && !CreativeInventory::getInstance()->contains($block->asItem())) {
             CreativeInventory::getInstance()->add($block->asItem());
@@ -301,7 +307,8 @@ class BlockManager {
         }
     }
 
-    public static function initializeRuntimeIds(): void {
+    public static function initializeRuntimeIds(): void
+    {
         $instance = RuntimeBlockMapping::getInstance();
         $method = new ReflectionMethod(RuntimeBlockMapping::class, "registerMapping");
         $method->setAccessible(true);
@@ -321,7 +328,8 @@ class BlockManager {
         }
     }
 
-    private static function registerSlab(Slab $slab): void {
+    private static function registerSlab(Slab $slab): void
+    {
         BlockManager::registerBlock($slab);
         $identifierFlattened = $slab->getIdInfo();
         if ($identifierFlattened instanceof BlockIdentifierFlattened) {
@@ -329,49 +337,49 @@ class BlockManager {
         }
     }
 
-    private static function initCustomBlock(){
-        $blocksData = [
-            [
+    private static function initCustomBlock()
+    {
+        /** @var CustomBlock[] $customBlocks */
+        $customBlocks = [
+            new CustomBlock(
                 'renforced_obsidian',
                 fn() => new Block(new BlockIdentifier(1000, 0), 'Renforced obsidian', new BBI(60, BlockToolType::PICKAXE, CustomPickaxeToolTier::URANIUM()->getHarvestLevel(), BaseDurabilityObsidian::DEFAULT_BLAST_RESISTANCE))
-            ],
-            [
+            ),
+            new CustomBlock(
                 'isotope_block',
                 fn() => new Block(new BlockIdentifier(1001, 0), 'Isotope block', new BBI(5, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel(), 30))
-            ],
-            [
+            ),
+            new CustomBlock(
                 'radium_block',
                 fn() => new Block(new BlockIdentifier(1002, 0), 'Radium block', new BBI(5, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel(), 30))
-            ],
-            [
+            ),
+            new CustomBlock(
                 'radium_ore',
                 fn() => new Block(new BlockIdentifier(1003, 0), 'Radium ore', new BBI(3, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel()))
-            ],
-            [
+            ),
+            new CustomBlock(
                 'random_ore',
                 fn() => new Block(new BlockIdentifier(1004, 0), 'Random ore', new BBI(3, BlockToolType::PICKAXE, ToolTier::IRON()->getHarvestLevel()))
-            ],
-            [
+            ),
+            new CustomBlock(
                 'thorium_block',
                 fn() => new Block(new BlockIdentifier(1005, 0), 'Thorium block', new BBI(5, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel(), 30))
-            ],
-            [
+            ),
+            new CustomBlock(
                 'thorium_ore',
                 fn() => new Block(new BlockIdentifier(1006, 0), 'Thorium ore', new BBI(3, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel()))
-            ],
-            [
+            ),
+            new CustomBlock(
                 'uranium_block',
                 fn() => new Block(new BlockIdentifier(1007, 0), 'Uranium block', new BBI(5, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel(), 30))
-            ],
-            [
+            ),
+            new CustomBlock(
                 'uranium_ore',
                 fn() => new Block(new BlockIdentifier(1008, 0), 'Uranium ore', new BBI(3, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel()))
-            ],
-
-            #drawer
-            [
+            ),
+            new CustomBlock(
                 'drawer',
-                fn() => new DrawerBlock(new BlockIdentifier(1009, 0), 'Drawer', new BBI(3.5)),
+                fn() => new DrawerBlock(new BlockIdentifier(1009, 0, null, DrawerTile::class), 'Drawer', new BBI(3.5, BlockToolType::AXE, ToolTier::IRON()->getHarvestLevel())),
                 [
                     new Material(Material::TARGET_UP, "drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_DOWN, "drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
@@ -379,11 +387,12 @@ class BlockManager {
                     new Material(Material::TARGET_EAST, "drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_SOUTH, "drawer_front", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_WEST, "drawer_side", Material::RENDER_METHOD_ALPHA_TEST)
-                ]
-            ],
-            [
+                ],
+                'geometry.drawer'
+            ),
+            new CustomBlock(
                 'drawer_packed',
-                fn() => new Block(new BlockIdentifier(1010, 0), 'Drawer packed', new BBI(3.5)),
+                fn() => new DrawerPackedBlock(new BlockIdentifier(1010, 0), 'Drawer packed', new BBI(3.5)),
                 [
                     new Material(Material::TARGET_UP, "drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_DOWN, "drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
@@ -391,24 +400,28 @@ class BlockManager {
                     new Material(Material::TARGET_EAST, "drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_SOUTH, "drawer_front_packed", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_WEST, "drawer_side", Material::RENDER_METHOD_ALPHA_TEST)
-                ]
-            ],
-            [
+                ],
+                'geometry.drawer'
+            ),
+
+            new CustomBlock(
                 'cave_block',
                 fn() => new Block(new BlockIdentifier(1011, 0), 'Cave block', new BBI(2))
-            ],
-            [
+            ),
+
+            new CustomBlock(
                 'lucky_block',
                 fn() => new LuckyBlock(new BlockIdentifier(1012, 0), 'Lucky block', new BBI(3, BlockToolType::PICKAXE, ToolTier::IRON()->getHarvestLevel()))
-            ],
-            [
+            ),
+
+            new CustomBlock(
                 'elevator',
                 fn() => new Block(new BlockIdentifier(1013, 0), 'Elevator', new BBI(3, BlockToolType::PICKAXE, ToolTier::IRON()->getHarvestLevel()))
-            ],
-            #diamond drawer
-            [
+            ),
+
+            new CustomBlock(
                 'diamond_drawer',
-                fn() => new DiamondDrawerBlock(new BlockIdentifier(1014, 0), 'Diamond drawer', new BBI(3.5)),
+                fn() => new DiamondDrawerBlock(new BlockIdentifier(1014, 0, null, DrawerTile::class), 'Diamond drawer', new BBI(3.5, BlockToolType::AXE, ToolTier::IRON()->getHarvestLevel())),
                 [
                     new Material(Material::TARGET_UP, "diamond_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_DOWN, "diamond_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
@@ -416,11 +429,13 @@ class BlockManager {
                     new Material(Material::TARGET_EAST, "diamond_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_SOUTH, "diamond_drawer_front", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_WEST, "diamond_drawer_side", Material::RENDER_METHOD_ALPHA_TEST)
-                ]
-            ],
-            [
+                ],
+                'geometry.drawer'
+            ),
+
+            new CustomBlock(
                 'diamond_drawer_packed',
-                fn() => new Block(new BlockIdentifier(1015, 0), 'Diamond drawer packed', new BBI(3.5)),
+                fn() => new DrawerPackedBlock(new BlockIdentifier(1015, 0), 'Diamond drawer packed', new BBI(3.5)),
                 [
                     new Material(Material::TARGET_UP, "diamond_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_DOWN, "diamond_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
@@ -428,12 +443,13 @@ class BlockManager {
                     new Material(Material::TARGET_EAST, "diamond_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_SOUTH, "diamond_drawer_front_packed", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_WEST, "diamond_drawer_side", Material::RENDER_METHOD_ALPHA_TEST)
-                ]
-            ],
-            #uranium drawer
-            [
+                ],
+                'geometry.drawer'
+            ),
+
+            new CustomBlock(
                 'uranium_drawer',
-                fn() => new UraniumDrawerBlock(new BlockIdentifier(1016, 0), 'Uranium drawer', new BBI(3.5)),
+                fn() => new UraniumDrawerBlock(new BlockIdentifier(1016, 0, null, DrawerTile::class), 'Uranium drawer', new BBI(3.5, BlockToolType::AXE, ToolTier::IRON()->getHarvestLevel())),
                 [
                     new Material(Material::TARGET_UP, "uranium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_DOWN, "uranium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
@@ -441,11 +457,13 @@ class BlockManager {
                     new Material(Material::TARGET_EAST, "uranium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_SOUTH, "uranium_drawer_front", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_WEST, "uranium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST)
-                ]
-            ],
-            [
+                ],
+                'geometry.drawer'
+            ),
+
+            new CustomBlock(
                 'uranium_drawer_packed',
-                fn() => new Block(new BlockIdentifier(1017, 0), 'Uranium drawer packed', new BBI(3.5)),
+                fn() => new DrawerPackedBlock(new BlockIdentifier(1017, 0), 'Uranium drawer packed', new BBI(3.5)),
                 [
                     new Material(Material::TARGET_UP, "uranium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_DOWN, "uranium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
@@ -453,12 +471,13 @@ class BlockManager {
                     new Material(Material::TARGET_EAST, "uranium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_SOUTH, "uranium_drawer_front_packed", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_WEST, "uranium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST)
-                ]
-            ],
-            #radium drawer
-            [
+                ],
+                'geometry.drawer'
+            ),
+
+            new CustomBlock(
                 'radium_drawer',
-                fn() => new RadiumDrawerBlock(new BlockIdentifier(1018, 0), 'Radium drawer', new BBI(3.5)),
+                fn() => new RadiumDrawerBlock(new BlockIdentifier(1018, 0, null, DrawerTile::class), 'Radium drawer', new BBI(3.5, BlockToolType::AXE, ToolTier::IRON()->getHarvestLevel())),
                 [
                     new Material(Material::TARGET_UP, "radium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_DOWN, "radium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
@@ -466,11 +485,13 @@ class BlockManager {
                     new Material(Material::TARGET_EAST, "radium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_SOUTH, "radium_drawer_front", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_WEST, "radium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST)
-                ]
-            ],
-            [
+                ],
+                'geometry.drawer'
+            ),
+
+            new CustomBlock(
                 'radium_drawer_packed',
-                fn() => new Block(new BlockIdentifier(1019, 0), 'Radium drawer packed', new BBI(3.5)),
+                fn() => new DrawerPackedBlock(new BlockIdentifier(1019, 0), 'Radium drawer packed', new BBI(3.5)),
                 [
                     new Material(Material::TARGET_UP, "radium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_DOWN, "radium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
@@ -478,32 +499,103 @@ class BlockManager {
                     new Material(Material::TARGET_EAST, "radium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_SOUTH, "radium_drawer_front_packed", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_WEST, "radium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST)
-                ]
-            ],
+                ],
+                'geometry.drawer'
+            ),
         ];
-
-        //if (HiroCoreMain::DEV_MODE){
-        //    $path = 'C:\Users\123\AppData\Local\Packages\Microsoft.MinecraftUWP_8wekyb3d8bbwe\LocalCache\minecraftpe\packcache\resource\83r7Y3xKAAA=\models\blocks/';
-        //    foreach ($blocksData as $blockData){
-        //        $targetPath = $path .  $blockData[0] . '.geo.json';
-        //        if (!is_file($targetPath)){
-        //            copy($path . 'custom.geo.json', $targetPath);
-        //        }
+        //$customBlocks[] = new CustomBlock(
+        //    'test',
+        //    fn() => new Block(new BlockIdentifier(1013, 1), 'Elevator', new BBI(3, BlockToolType::PICKAXE, ToolTier::IRON()->getHarvestLevel())),
+        //    [new Material(Material::TARGET_ALL, "radium_drawer_side", Material::RENDER_METHOD_ALPHA_TEST),]
+        //);
+        //$id = 2000;
+        //$ghostBlockMeta = 0;
+        //$default = new Config(Loader::getInstance()->getFile() . 'src\HiroTeam\HiroCore\resources\map\default_terrain_texture.json', Config::JSON);
+        //foreach ($default->get('texture_data') as  $identifier => $data){
+        //    $textures = $data['textures'];
+        //    if (is_array($textures)) continue;
+        //    if ($ghostBlockMeta >= 64){
+        //        $id++;
+        //        $ghostBlockMeta = 0;
         //    }
+        //    var_dump($id.':'.$ghostBlockMeta);
+        //    $customBlock = new CustomBlock(
+        //        'ghost_' .$identifier,
+        //        fn() => new GhostBlock(new BlockIdentifier($id, $ghostBlockMeta), 'Ghost block', new BBI(3.5)),
+        //        [new Material(Material::TARGET_ALL, $identifier, Material::RENDER_METHOD_ALPHA_TEST)],
+        //        'geometry.block',
+        //        [],
+        //        false,
+        //        null,
+        //        true
+        //    );
+        //    $customBlocks[] = $customBlock;
+        //    $ghostBlockMeta++;
         //}
+       //$customBlocks[] = new CustomBlock(
+       //    'elevator2',
+       //    fn() => new Block(new BlockIdentifier(1013, 1), 'Elevator', new BBI(3, BlockToolType::PICKAXE, ToolTier::IRON()->getHarvestLevel())),
+       //    [
+       //        new Material(Material::TARGET_ALL, "lucky_block", Material::RENDER_METHOD_ALPHA_TEST),
+       //        new Material(Material::TARGET_ALL, "radium_block", Material::RENDER_METHOD_ALPHA_TEST)
+       //    ],
+       //);
 
-        foreach ($blocksData as $blockData){
-            $material = new Material(Material::TARGET_ALL, $blockData[0], Material::RENDER_METHOD_ALPHA_TEST);
-            $materials = $blockData[2] ?? [$material];
-            $model = new Model($materials, "geometry.block", new Vector3(-8, 0, -8), new Vector3(16, 16, 16));
-            $creativeInfo = new CreativeInventoryInfo(CreativeInventoryInfo::CATEGORY_ITEMS, CreativeInventoryInfo::CATEGORY_NATURE);
-            $newBlock = $blockData[1];
-            CustomiesBlockFactory::getInstance()->registerBlock($newBlock, "hiroshima:" . $blockData[0], $model, $creativeInfo); #1000:-745
-            $block = CustomiesBlockFactory::getInstance()->get("hiroshima:" . $blockData[0]);
-            $item = $block->asItem();
-            $blockId = $block->getId();
-            $itemId = $item->getId();
-            Loader::getInstance()->getLogger()->info("[hiroshima:" . $blockData[0] . "] Block id: $blockId | Item id: $itemId");
+        foreach ($customBlocks as $customBlock) {
+            $vectors = $customBlock->getModelVectors();
+            $model = new Model($customBlock->getMaterials(), $customBlock->getGeometry(), $vectors[0], $vectors[1], $customBlock->isCollision());
+            CustomiesBlockFactory::getInstance()->registerBlock($customBlock->getGetBlock(), $customBlock->getIdentifier(), $model, $customBlock->getCreativeInfo()); #1000:-745
+            if ($customBlock->isLogRegister()) {
+                $block = CustomiesBlockFactory::getInstance()->get($customBlock->getIdentifier());
+                $item = $block->asItem();
+                $blockId = $block->getId();
+                $itemId = $item->getId();
+                Loader::getInstance()->getLogger()->info("[" . $customBlock->getIdentifier() . "] Block id: $blockId:" . $block->getMeta() . " | Item id: $itemId");
+            }
         }
     }
+
+
+    private static function registerAllMeta(CustomBlock $defaultCustomBlock, CustomBlock ...$additionalCustomBlock): void
+    {
+        $getDefaultBlock = $defaultCustomBlock->getGetBlock();
+        $default = $getDefaultBlock();
+        $ids = [];
+        //BlockFactory::getInstance()->register($default);
+        $vectors = $defaultCustomBlock->getModelVectors();
+        $model = new Model($defaultCustomBlock->getMaterials(), $defaultCustomBlock->getGeometry(), $vectors[0], $vectors[1], $defaultCustomBlock->isCollision());
+        var_dump('pass');
+        CustomiesBlockFactory::getInstance()->registerBlock($getDefaultBlock, $defaultCustomBlock->getIdentifier(), $model, $defaultCustomBlock->getCreativeInfo());
+        foreach ($default->getIdInfo()->getAllBlockIds() as $id) {
+            $ids[$id] = $id;
+        }
+        foreach ($additionalCustomBlock as $customBlock) {
+            $getBlock = $customBlock->getGetBlock();
+            $block = $getBlock();
+            //BlockFactory::getInstance()->register($block);
+            CustomiesBlockFactory::getInstance()->registerBlock($getBlock, $customBlock->getIdentifier(), $model, $customBlock->getCreativeInfo());
+            foreach ($block->getIdInfo()->getAllBlockIds() as $id) {
+                $ids[$id] = $id;
+            }
+        }
+
+        foreach ($ids as $id) {
+            for ($meta = 0; $meta < 1 << Block::INTERNAL_METADATA_BITS; ++$meta) {
+                if (!BlockFactory::getInstance()->isRegistered($id, $meta)) {
+                    BlockFactory::getInstance()->remap($id, $meta, $default);
+                }
+            }
+        }
+    }
+
+    //if (HiroCoreMain::DEV_MODE){
+    //    $path = 'C:\Users\123\AppData\Local\Packages\Microsoft.MinecraftUWP_8wekyb3d8bbwe\LocalCache\minecraftpe\packcache\resource\83r7Y3xKAAA=\models\blocks/';
+    //    foreach ($blocksData as $blockData){
+    //        $targetPath = $path .  $blockData[0] . '.geo.json';
+    //        if (!is_file($targetPath)){
+    //            copy($path . 'custom.geo.json', $targetPath);
+    //        }
+    //    }
+    //}
+
 }

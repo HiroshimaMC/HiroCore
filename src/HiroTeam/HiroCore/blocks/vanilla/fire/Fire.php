@@ -3,9 +3,9 @@
 namespace HiroTeam\HiroCore\blocks\vanilla\fire;
 
 use HiroTeam\HiroCore\blocks\custom\obsidian\Obsidian;
-use HiroTeam\HiroCore\blocks\vanilla\portals\Portal;
 use pocketmine\block\Air;
 use pocketmine\block\BlockBreakInfo;
+use pocketmine\block\BlockFactory;
 use pocketmine\block\BlockIdentifier as BID;
 use pocketmine\block\BlockLegacyIds as Ids;
 use pocketmine\block\Fire as PMFire;
@@ -65,9 +65,9 @@ class Fire extends PMFire {
             for($j = 0; $j < $totalHeight; ++$j) {
                 for($k = 0; $k < $totalWidth; ++$k) {
                     if($direction == Facing::NORTH) {
-                        $start->getWorld()->setBlock($start->add(0, -$j, $k), (new Portal())->setAxis(Axis::Z), false);
+                        $start->getWorld()->setBlock($start->add(0, -$j, $k), (BlockFactory::getInstance()->get(90, 0))->setAxis(Axis::Z), false);
                     }else{
-                        $start->getWorld()->setBlock($start->add(-$k, -$j, 0), (new Portal())->setAxis(Axis::X), false);
+                        $start->getWorld()->setBlock($start->add(-$k, -$j, 0), (BlockFactory::getInstance()->get(90, 0))->setAxis(Axis::X), false);
                     }
                 }
             }

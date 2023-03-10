@@ -2,6 +2,8 @@
 
 namespace HiroTeam\HiroCore;
 
+use customiesdevs\customies\block\CustomiesBlockFactory;
+use customiesdevs\customies\world\LegacyBlockIdToStringIdMap;
 use HiroTeam\HiroCore\api\ChestRefillApi;
 use HiroTeam\HiroCore\api\FactionAPI;
 use HiroTeam\HiroCore\api\RankAPI;
@@ -69,6 +71,7 @@ use HiroTeam\HiroCore\libs\muqsit\simplepackethandler\SimplePacketHandler;
 use HiroTeam\HiroCore\libs\PluginLib;
 use HiroTeam\HiroCore\listeners\AlertListener;
 use HiroTeam\HiroCore\listeners\BlockListener;
+use HiroTeam\HiroCore\listeners\items\CustomBlockListener;
 use HiroTeam\HiroCore\listeners\items\CustomItemListener;
 use HiroTeam\HiroCore\listeners\items\CustomToolsListener;
 use HiroTeam\HiroCore\listeners\PlayerListener;
@@ -81,12 +84,17 @@ use HiroTeam\HiroCore\tasks\server\ClearLagTask;
 use HiroTeam\HiroCore\tasks\server\FactionBorderTask;
 use HiroTeam\HiroCore\tile\TileManager;
 use HiroTeam\HiroCore\utils\LegacySkinAdapter;
+use pocketmine\block\VanillaBlocks;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 use pocketmine\data\bedrock\EnchantmentIdMap;
+use pocketmine\data\bedrock\LegacyItemIdToStringIdMap;
+use pocketmine\item\ItemFactory;
+use pocketmine\item\StringToItemParser;
 use pocketmine\network\mcpe\convert\SkinAdapterSingleton;
 use pocketmine\plugin\PluginBase;
 use pocketmine\Server;
+use pocketmine\utils\Config;
 use Webmozart\PathUtil\Path;
 
 class Loader extends PluginBase
@@ -107,7 +115,9 @@ class Loader extends PluginBase
         /** @var HiPlayer $sender */
         $commandName = $command->getName();
         if ($commandName === 'test') {
-           $sender->getInventory()->getItemInHand()->onUse($sender);
+            $item = ItemFactory::getInstance()->get($args[0]);
+            $sender->giveItems([$item]);
+
         }
         return true;
     }
@@ -213,6 +223,7 @@ class Loader extends PluginBase
         new BlockListener();
         new CustomToolsListener();
         new CustomItemListener();
+        new CustomBlockListener();
     }
 
     private function unloadCommands(): void

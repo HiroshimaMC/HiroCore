@@ -14,7 +14,6 @@ abstract class BaseDurabilityObsidian extends Opaque
 {
     private const RESISTANCE_TIMEOUT = 60 * 60;
     const DEFAULT_BLAST_RESISTANCE = 6000.0;
-    const CUSTOM_EXPLOSION_BLAST_RESISTANCE = 10;
 
     public static array $blocksResistance = [];
 
@@ -34,7 +33,6 @@ abstract class BaseDurabilityObsidian extends Opaque
             $resistance = self::$blocksResistance[$formatPosition];
         }
         $resistance[0] -= $damage;
-        var_dump($resistance[0]);
         if ($resistance[0] <= 0) {
             $pos = $this->getPosition();
             $pos->getWorld()->setBlock($pos, VanillaBlocks::AIR());

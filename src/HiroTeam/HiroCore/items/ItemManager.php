@@ -250,12 +250,16 @@ class ItemManager {
 		$creativeItems = json_decode(file_get_contents(BEDROCK_DATA_PATH . "creativeitems.json"), true);
 
 		foreach ($creativeItems as $data) {
-			$item = Item::jsonDeserialize($data);
-			if ($item->getName() === "Unknown") {
-				continue;
-			}
-			CreativeInventory::getInstance()->add($item);
-		}
+
+            if (!isset($data['id'])) {
+                continue;
+            }
+            $item = Item::jsonDeserialize($data);
+            if ($item->getName() === "Unknown") {
+                continue;
+            }
+            CreativeInventory::getInstance()->add($item);
+        }
 		foreach ($oldCreativeItems as $item) {
 			if (!CreativeInventory::getInstance()->contains($item)) CreativeInventory::getInstance()->add($item);
 		}

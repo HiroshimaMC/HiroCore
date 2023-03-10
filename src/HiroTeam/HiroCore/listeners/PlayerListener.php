@@ -319,9 +319,27 @@ class PlayerListener extends PluginListener
     /**
      * @param BlockBreakEvent $event
      * @return void
-     * @priority LOWEST
+     * @priority LOW
      */
     public function onBreakLowest(BlockBreakEvent $event){
+        /** @var HiPlayer $player */
+        $player = $event->getPlayer();
+        if ($player->hasPermission('admin')) return;
+        $position = $event->getBlock()->getPosition();
+        $chunkX = floor($position->getX() / 16);
+        $chunkZ = floor($position->getZ() / 16);
+        $targetClaim = FactionAPI::getClaim($position->getWorld()->getFolderName(), $chunkX, $chunkZ);
+        if ($targetClaim && $targetClaim['factionName'] === $player->getFactionName()){
+            $event->cancel();
+        }
+    }
+
+    /**
+     * @param PlayerInteractEvent $event
+     * @return void
+     * @priority LOW
+     */
+    public function onInteractOnClaim(PlayerInteractEvent $event){
         /** @var HiPlayer $player */
         $player = $event->getPlayer();
         if ($player->hasPermission('admin')) return;

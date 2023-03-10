@@ -2,10 +2,25 @@
 
 namespace HiroTeam\HiroCore\listeners\items;
 
+use customiesdevs\customies\block\CustomiesBlockFactory;
+use HiroTeam\HiroCore\blocks\custom\base\BaseDrawer;
+use HiroTeam\HiroCore\blocks\custom\GhostBlock;
 use HiroTeam\HiroCore\items\custom\base\utility\BaseUnclaimFinder;
+use HiroTeam\HiroCore\items\custom\HangGlider;
 use HiroTeam\HiroCore\listeners\PluginListener;
+use HiroTeam\HiroCore\Loader;
+use HiroTeam\HiroCore\player\HiPlayer;
 use HiroTeam\HiroCore\tasks\item\UnclaimFinderTask;
+use pocketmine\block\BlockFactory;
+use pocketmine\block\VanillaBlocks;
+use pocketmine\event\block\BlockPlaceEvent;
+use pocketmine\event\entity\EntityDamageEvent;
+use pocketmine\event\player\PlayerInteractEvent;
 use pocketmine\event\player\PlayerItemHeldEvent;
+use pocketmine\event\player\PlayerQuitEvent;
+use pocketmine\item\VanillaItems;
+use pocketmine\math\Vector3;
+use pocketmine\utils\Config;
 
 class CustomItemListener extends PluginListener
 {
@@ -21,5 +36,52 @@ class CustomItemListener extends PluginListener
         }
     }
 
+    public function playerInteract(PlayerInteractEvent $event){
+        if ($event->getPlayer()->getInventory()->getItemInHand()->getId() !== VanillaItems::STICK()->getId()) return;
+        $config = new Config(Loader::getInstance()->getFile() . 'src\HiroTeam\HiroCore\resources\map\idmeta_to_string_block_map.json', Config::JSON);
+        $face = $event->getFace();
+        $location = $event->getBlock()->getPosition();
+        $x = $location->getFloorX();
+        $y = $location->getFloorY();
+        $z = $location->getFloorZ();
+        switch ($face){
+            case 1:
+                $y++;
+                break;
+            case 2:
+                $z--;
+                break;
+            case 3:
+                $z++;
+                break;
+            case 4:
+                $x--;
+                break;
+            case 5:
+                $x++;
+                break;
+            case 6:
+                $y--;
+                break;
+        }
 
+
+        $world = $event->getPlayer()->getWorld();
+        $block = $event->getBlock();
+        $toSetBlock = null;
+        if ($block->getId() >= 2000){
+            $toSetBlock = clone $block;
+        } else {
+            try {
+                $id = $block->getId();
+                $meta = $block->getMeta();
+                $blockIdentifier = $config->get($id.':'.$meta);
+                if (!$blockIdentifier) return;
+                $toSetBlock = CustomiesBlockFactory::getInstance()->get('hiroshima:ghost_' . $blockIdentifier);
+            } catch (\InvalidArgumentException $e){}
+        }
+        if ($toSetBlock){
+            $world->setBlockAt($x, $y, $z, $toSetBlock);
+        }
+    }
 }

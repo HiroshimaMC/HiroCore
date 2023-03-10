@@ -2,14 +2,16 @@
 
 namespace HiroTeam\HiroCore\tile;
 
-use pocketmine\block\tile\TileFactory;
+use HiroTeam\HiroCore\tile\custom\drawer\DrawerTile;
 use HiroTeam\HiroCore\tile\vanilla\Campfire;
 use HiroTeam\HiroCore\tile\vanilla\Conduit;
+use pocketmine\block\tile\TileFactory;
 
 class TileManager {
 	public static function init() : void{
 		$tf = TileFactory::getInstance();
 		$tf->register(Campfire::class, ["Campfire", "minecraft:campfire"]);
 		$tf->register(Conduit::class, ["Conduit", "minecraft:conduit"]);
+        $tf->register(DrawerTile::class, ['Drawer tile']);
 	}
 }

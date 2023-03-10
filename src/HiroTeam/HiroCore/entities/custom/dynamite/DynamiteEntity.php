@@ -9,7 +9,7 @@ class DynamiteEntity extends BaseDynamite
         return "hiroshima:dynamite";
     }
 
-    protected function getCustomDamage(): float
+    protected function getCustomDamage(): int
     {
         return mt_rand(8, 10);
     }

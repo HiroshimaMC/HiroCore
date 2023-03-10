@@ -2,8 +2,8 @@
 
 namespace HiroTeam\HiroCore\tasks\server;
 
-use HiroTeam\HiroCore\Loader;
 use HiroTeam\HiroCore\tasks\BaseDelayedTask;
+use HiroTeam\HiroCore\tasks\server\async\ClearCacheAsync;
 use pocketmine\Server;
 
 class ClearCacheTask extends BaseDelayedTask

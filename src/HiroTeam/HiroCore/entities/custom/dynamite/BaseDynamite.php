@@ -167,5 +167,5 @@ abstract class BaseDynamite extends Throwable implements Explosive
         }
     }
 
-    abstract protected function getCustomDamage(): float;
+    abstract protected function getCustomDamage(): int;
 }
