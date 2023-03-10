@@ -29,3 +29,5 @@ permissions:
     default: op
   heal.use:
     default: op
+  ec.use:
+    default: op

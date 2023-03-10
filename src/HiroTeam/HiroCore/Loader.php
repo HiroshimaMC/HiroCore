@@ -50,6 +50,7 @@ use HiroTeam\HiroCore\commands\teleport\TpBackCommand;
 use HiroTeam\HiroCore\commands\trade\AcceptTradeCommand;
 use HiroTeam\HiroCore\commands\trade\TradeCommand;
 use HiroTeam\HiroCore\commands\utils\CraftCommand;
+use HiroTeam\HiroCore\commands\utils\EcCommand;
 use HiroTeam\HiroCore\commands\utils\KitCommand;
 use HiroTeam\HiroCore\commands\utils\RandomTpCommand;
 use HiroTeam\HiroCore\commands\utils\TestCommand;
@@ -280,6 +281,7 @@ class Loader extends PluginBase
 
             // UTILS
             new CraftCommand(),
+            new EcCommand(),
             new RandomTpCommand(),
             new KitCommand(),
 
