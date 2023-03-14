@@ -19,13 +19,32 @@ use pocketmine\Server;
 
 class BossBar
 {
-	/** @var Player[] */
-	private array $players = [];
-	private string $title = "";
-	private string $subTitle = "";
-	public ?int $actorId = null;
-	private AttributeMap $attributeMap;
-	protected EntityMetadataCollection $propertyManager;
+    public const COLOR_PINK = 0;
+    public const COLOR_BLUE = 1;
+    public const COLOR_RED = 2;
+    public const COLOR_GREEN = 3;
+    public const COLOR_YELLOW = 4;
+    public const COLOR_PURPLE = 5;
+    public const COLOR_WHITE = 6;
+
+    public const ALL_COLORS = [
+        "§d" => self::COLOR_PINK,
+        "§9" => self::COLOR_BLUE,
+        "§c" => self::COLOR_RED,
+        "§a" => self::COLOR_GREEN,
+        "§e" => self::COLOR_YELLOW,
+        "§5" => self::COLOR_PURPLE,
+        "§f" => self::COLOR_WHITE
+    ];
+
+    /** @var Player[] */
+    private array $players = [];
+    private string $title = "";
+    private string $subTitle = "";
+    public ?int $actorId = null;
+    private AttributeMap $attributeMap;
+    protected EntityMetadataCollection $propertyManager;
+    protected int $color = self::COLOR_PINK;
 
 	/**
 	 * BossBar constructor.
@@ -48,6 +67,10 @@ class BossBar
 		$this->propertyManager->setFloat(EntityMetadataProperties::BOUNDING_BOX_WIDTH, 0.0);
 		$this->propertyManager->setFloat(EntityMetadataProperties::BOUNDING_BOX_HEIGHT, 0.0);
 	}
+
+    public function setColor(int $color){
+        $this->color = $color;
+    }
 
 	/**
 	 * @return Player[]
@@ -218,7 +241,7 @@ class BossBar
 		foreach ($players as $player) {
 			if (!$player->isConnected()) continue;
 			$bossActorUniqueId = $this->actorId ?? $player->getId();
-            $pk = BossEventPacket::show($bossActorUniqueId, $this->getFullTitle(), $this->getPercentage());
+            $pk = BossEventPacket::show($bossActorUniqueId, $this->getFullTitle(), $this->getPercentage(), false, $this->color);
 			$player->getNetworkSession()->sendDataPacket($pk);
 		}
 	}
@@ -282,7 +305,7 @@ class BossBar
 		foreach ($players as $player) {
 			if (!$player->isConnected()) continue;
             $bossActorUniqueId = $this->actorId ?? $player->getId();
-            $pk = BossEventPacket::show($bossActorUniqueId, $this->getFullTitle(), $this->getPercentage());
+            $pk = BossEventPacket::show($bossActorUniqueId, $this->getFullTitle(), $this->getPercentage(), false, $this->color);
 			$player->getNetworkSession()->sendDataPacket($pk);
 		}
 	}

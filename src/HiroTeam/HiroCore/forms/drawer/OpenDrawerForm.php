@@ -7,7 +7,7 @@ use HiroTeam\HiroCore\blocks\custom\base\BaseDrawer;
 use HiroTeam\HiroCore\libs\forms\base\BaseCustomForm;
 use HiroTeam\HiroCore\libs\forms\CustomForm;
 use HiroTeam\HiroCore\player\HiPlayer;
-use HiroTeam\HiroCore\tile\custom\drawer\DrawerTile;
+use HiroTeam\HiroCore\tile\custom\DrawerTile;
 use pocketmine\player\Player;
 
 class OpenDrawerForm extends BaseCustomForm

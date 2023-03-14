@@ -78,7 +78,7 @@ class TranslateAPI {
 	public static function replace(string $message, array $vars = []): string {
 		$defaults = [
 			"line" => "\n",
-			"PREFIX" => "§9[§eWapy§9] §e§l»§r§f",
+			"PREFIX" => "§9[§eHiro§9] §e§l»§r§f",
 			"FORM_PREFIX" => "§9§l»§r§f",
 			"ALERT" => "§9[§e§l!!!§r§9] §e§l»§r§f",
 			"INFO" => "§9[§e§l!§r§9] §e§l»§r§f"

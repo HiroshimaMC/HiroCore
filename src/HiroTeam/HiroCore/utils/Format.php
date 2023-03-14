@@ -42,4 +42,34 @@ class Format {
         $name = str_replace(" ", "_", $name);
         return $name;
     }
+
+    public static function formatMoney(int $amount): string {
+        $suffixes = ['', 'k', 'm', 'b', 't', 'q', 'qi', 'sx', 'sp', 'o', 'n', 'd', 'ud', 'dd', 'td', 'qd'];
+        $suffixIndex = 0;
+        while($amount >= 1000 && $suffixIndex < count($suffixes) - 1) {
+            $amount /= 1000;
+            $suffixIndex++;
+        }
+        $formattedAmount = number_format($amount, 2);
+        $suffix = $suffixes[$suffixIndex];
+        return $formattedAmount . $suffix;
+    }
+
+
+    public static function alignTextRight(string $text): string {
+        $lines = explode("\n", $text);
+        $maxLineLength = max(array_map('strlen', $lines));
+        foreach ($lines as &$line) {
+            if (str_contains($line, '%%%%')){
+                $strLength = strlen($line) - 3;
+            } else {
+                $strLength = strlen($line);
+            }
+            $line = str_repeat(' ', $maxLineLength - $strLength) . $line;
+        }
+        return implode("\n", $lines);
+    }
+
+
+
 }

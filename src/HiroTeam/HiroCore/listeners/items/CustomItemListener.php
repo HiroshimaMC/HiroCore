@@ -7,10 +7,12 @@ use HiroTeam\HiroCore\blocks\custom\base\BaseDrawer;
 use HiroTeam\HiroCore\blocks\custom\GhostBlock;
 use HiroTeam\HiroCore\items\custom\base\utility\BaseUnclaimFinder;
 use HiroTeam\HiroCore\items\custom\HangGlider;
+use HiroTeam\HiroCore\items\custom\ObsidianBreaker;
 use HiroTeam\HiroCore\listeners\PluginListener;
 use HiroTeam\HiroCore\Loader;
 use HiroTeam\HiroCore\player\HiPlayer;
 use HiroTeam\HiroCore\tasks\item\UnclaimFinderTask;
+use HiroTeam\HiroCore\world\HiroWorld;
 use pocketmine\block\BlockFactory;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\event\block\BlockPlaceEvent;
@@ -21,6 +23,8 @@ use pocketmine\event\player\PlayerQuitEvent;
 use pocketmine\item\VanillaItems;
 use pocketmine\math\Vector3;
 use pocketmine\utils\Config;
+use pocketmine\world\particle\HugeExplodeSeedParticle;
+use pocketmine\world\sound\ExplodeSound;
 
 class CustomItemListener extends PluginListener
 {
@@ -82,6 +86,28 @@ class CustomItemListener extends PluginListener
         }
         if ($toSetBlock){
             $world->setBlockAt($x, $y, $z, $toSetBlock);
+        }
+    }
+
+    /**
+     * @param PlayerInteractEvent $event
+     * @return void
+     * @priority LOWEST
+     */
+    public function onInteractObsiBreaker(PlayerInteractEvent $event){
+        $item = $event->getItem();
+        $blockPosition = $event->getBlock()->getPosition();
+        if (
+            $item instanceof ObsidianBreaker &&
+            !HiroWorld::getInstance()->isArea($blockPosition)
+        ){
+            $world = $blockPosition->getWorld();
+            $world->addParticle($blockPosition, new HugeExplodeSeedParticle());
+            $world->addSound($blockPosition, new ExplodeSound());
+            $world->setBlock($blockPosition, VanillaBlocks::AIR());
+            $item->pop();
+            $event->getPlayer()->getInventory()->setItemInHand($item);
+            $event->cancel();
         }
     }
 }

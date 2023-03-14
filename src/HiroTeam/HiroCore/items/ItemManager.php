@@ -37,6 +37,7 @@ use HiroTeam\HiroCore\items\custom\isotope\IsotopeShovel;
 use HiroTeam\HiroCore\items\custom\isotope\IsotopeSword;
 use HiroTeam\HiroCore\items\custom\isotope\IsotopeUnclaimFinder;
 use HiroTeam\HiroCore\items\custom\LottoTicket;
+use HiroTeam\HiroCore\items\custom\ObsidianBreaker;
 use HiroTeam\HiroCore\items\custom\PackingTape;
 use HiroTeam\HiroCore\items\custom\radium\RadiumAxe;
 use HiroTeam\HiroCore\items\custom\radium\RadiumBoots;
@@ -343,7 +344,8 @@ class ItemManager {
             ['uranium_unclaim_finder', UraniumUnclaimFinder::class],
             ['thorium_shovel', ThoriumShovel::class],
             ['isotope_shovel', IsotopeShovel::class],
-            ['radium_shovel', RadiumShovel::class] //next item id 867
+            ['radium_shovel', RadiumShovel::class],
+            ['obsidian_breaker', ObsidianBreaker::class] //next item id 868
         ];
         foreach ($items as $customItem){
             $name = $customItem[0];

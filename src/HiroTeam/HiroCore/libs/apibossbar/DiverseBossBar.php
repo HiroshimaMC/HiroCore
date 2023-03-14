@@ -161,7 +161,7 @@ class DiverseBossBar extends BossBar
 		foreach ($players as $player) {
 			if(!$player->isConnected()) continue;
 			$bossActorUniqueId = $this->actorId ?? $player->getId();
-            $pk = BossEventPacket::show($bossActorUniqueId, $this->getFullTitleFor($player), $this->getPercentageFor($player));
+            $pk = BossEventPacket::show($bossActorUniqueId, $this->getFullTitleFor($player), $this->getPercentageFor($player), false, $this->color);
 			$player->getNetworkSession()->sendDataPacket($pk);
 		}
 	}

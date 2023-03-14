@@ -5,7 +5,7 @@ boxs:
     name: 'BOX_COMMUN_NAME'
     drop_chance: 4
     number_items: 10
-    health: 2000
+    health: 100
     color: '180:180:180'
     bossbar_color: '§f'
     # ID:META:MAX_COUNT:ENCHANT_ID:ENCHANT_LEVEL (def: 0 (1))
@@ -28,7 +28,7 @@ boxs:
     name: 'BOX_RARE_NAME'
     drop_chance: 3
     number_items: 6
-    health: 3000
+    health: 100
     color: '35:102:238'
     bossbar_color: '§9'
     loots:
@@ -50,7 +50,7 @@ boxs:
     name: 'BOX_EPIC_NAME'
     drop_chance: 4
     number_items: 4
-    health: 4000
+    health: 100
     color: '153:21:223'
     bossbar_color: '§5'
     loots:
@@ -72,7 +72,7 @@ boxs:
     name: 'BOX_LEGENDARY_NAME'
     drop_chance: 1
     number_items: 2
-    health: 5000
+    health: 100
     color: '231:196:22'
     bossbar_color: '§e'
     loots:

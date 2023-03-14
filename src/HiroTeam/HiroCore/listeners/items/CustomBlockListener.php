@@ -6,7 +6,7 @@ use HiroTeam\HiroCore\blocks\custom\base\BaseDrawer;
 use HiroTeam\HiroCore\forms\drawer\OpenDrawerForm;
 use HiroTeam\HiroCore\listeners\PluginListener;
 use HiroTeam\HiroCore\player\HiPlayer;
-use HiroTeam\HiroCore\tile\custom\drawer\DrawerTile;
+use HiroTeam\HiroCore\tile\custom\DrawerTile;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\event\player\PlayerInteractEvent;
 use pocketmine\item\ItemFactory;
@@ -26,6 +26,7 @@ class CustomBlockListener extends PluginListener
             $world = $blockPosition->getWorld();
             /** @var DrawerTile $tile */
             $tile = $world->getTile($blockPosition);
+            if (!$tile instanceof DrawerTile) return;
             if ($player->isSneaking()) {
                 if ($item->getId() === 0) return;
                 if ($tile->getItem()) {
@@ -66,7 +67,7 @@ class CustomBlockListener extends PluginListener
                         break;
                 }
             } else {
-                //recover form or tip if empty
+                if ($event->getAction() !== PlayerInteractEvent::RIGHT_CLICK_BLOCK) return;
                 $tileItem = $tile->getItem();
                 if (!$tileItem) {
                     $player->sendTranslateTip('SNEAK_TO_ADD_ITEM');

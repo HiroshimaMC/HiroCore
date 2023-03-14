@@ -1,6 +1,6 @@
 <?php
 
-namespace HiroTeam\HiroCore\tile\custom\drawer;
+namespace HiroTeam\HiroCore\tile\custom;
 
 use HiroTeam\HiroCore\blocks\custom\base\BaseDrawer;
 use pocketmine\block\tile\Tile;

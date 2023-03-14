@@ -4,6 +4,7 @@ namespace HiroTeam\HiroCore\player\instances\scoreboard;
 
 use HiroTeam\HiroCore\Loader;
 use HiroTeam\HiroCore\player\HiPlayer;
+use HiroTeam\HiroCore\utils\Format;
 use pocketmine\network\mcpe\protocol\RemoveObjectivePacket;
 use pocketmine\network\mcpe\protocol\SetDisplayObjectivePacket;
 use pocketmine\network\mcpe\protocol\SetScorePacket;
@@ -43,7 +44,7 @@ class Scoreboard
 
     public function update(): void
     {
-        $this->setContent(self::MONEY, new ScoreboardContent(0, 0, $this->player->getMoney() . ' '));
+        $this->setContent(self::MONEY, new ScoreboardContent(0, 0, Format::formatMoney($this->player->getMoney()) . ''));
         $this->sendToPlayer();
     }
 
@@ -85,7 +86,7 @@ class Scoreboard
             }
             $this->setScoreBoardToPlayer();
             foreach ($textPerColumn as $column => $text) {
-                $this->setLine($column, $text);
+                $this->setLine($column, Format::alignTextRight($text));
             }
             $this->onSendToPlayer = false;
         }), 20);

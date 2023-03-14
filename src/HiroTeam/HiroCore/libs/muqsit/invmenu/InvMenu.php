@@ -22,7 +22,7 @@ use pocketmine\player\Player;
 class InvMenu implements InvMenuTypeIds {
 
 	/** @var array<string, int> */
-	private array $cooldown = [];
+	private static array $cooldown = [];
 
 	/**
 	 * @param string $identifier
@@ -111,43 +111,44 @@ class InvMenu implements InvMenuTypeIds {
 	 */
 	final public function send(Player $player, ?string $name = null, ?Closure $callback = null): void {
 		$player->removeCurrentWindow();
-
-		if (isset($this->cooldown[$player->getXuid()])) {
-			if ($this->cooldown[$player->getXuid()] > time()) return;
-		}
-		$this->cooldown[$player->getXuid()] = time() + 3;
-
-		$session = InvMenuHandler::getPlayerManager()->get($player);
-		$network = $session->getNetwork();
-		if ($network->getPending() >= 8) {
-			// Avoid players from spamming InvMenu::send() and other similar
-			// requests and filling up queued tasks in memory.
-			// It would be better if this check were implemented by plugins,
-			// however I suppose it is more convenient if done within InvMenu...
-			$network->dropPending();
-		}
-		$network->waitUntil(0, function (bool $success) use ($player, $session, $name, $callback): bool {
-			if ($success) {
-				$graphic = $this->type->createGraphic($this, $player);
-				if ($graphic !== null) {
-					$graphic->send($player, $name);
-					$session->setCurrentMenu(new InvMenuInfo($this, $graphic), static function (bool $success) use ($callback): bool {
-						if ($callback !== null) {
-							$callback($success);
-						}
-						return false;
-					});
-				} else {
-					$session->removeCurrentMenu();
-					if ($callback !== null) {
-						$callback(false);
-					}
-				}
-			} elseif ($callback !== null) {
-				$callback(false);
-			}
-			return false;
-		});
+        $playerName = $player->getName();
+        $time = time();
+        var_dump('no pass');
+        if (!isset(self::$cooldown[$playerName]) || self::$cooldown[$playerName] < $time){
+            self::$cooldown[$playerName] = $time + 3;
+            var_dump('pass');
+            $session = InvMenuHandler::getPlayerManager()->get($player);
+            $network = $session->getNetwork();
+            if ($network->getPending() >= 8) {
+                // Avoid players from spamming InvMenu::send() and other similar
+                // requests and filling up queued tasks in memory.
+                // It would be better if this check were implemented by plugins,
+                // however I suppose it is more convenient if done within InvMenu...
+                $network->dropPending();
+            }
+            $network->waitUntil(0, function (bool $success) use ($player, $session, $name, $callback): bool {
+                if ($success) {
+                    $graphic = $this->type->createGraphic($this, $player);
+                    if ($graphic !== null) {
+                        $graphic->send($player, $name);
+                        $session->setCurrentMenu(new InvMenuInfo($this, $graphic), static function (bool $success) use ($callback): bool {
+                            if ($callback !== null) {
+                                $callback($success);
+                            }
+                            return false;
+                        });
+                    } else {
+                        $session->removeCurrentMenu();
+                        if ($callback !== null) {
+                            $callback(false);
+                        }
+                    }
+                } elseif ($callback !== null) {
+                    $callback(false);
+                }
+                return false;
+            });
+        }
 	}
 
 	public function getInventory(): Inventory {

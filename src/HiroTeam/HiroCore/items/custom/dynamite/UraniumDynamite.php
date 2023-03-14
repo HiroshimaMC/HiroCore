@@ -41,7 +41,7 @@ class UraniumDynamite extends ProjectileItem implements ItemComponents
                 $location->getWorld(),
                 $location->getYaw(),
                 $location->getPitch()
-            ), null, $thrower, true);
+            ), null, $thrower, false);
     }
     public function getMaxStackSize(): int
     {

@@ -4,6 +4,7 @@
 
 namespace HiroTeam\HiroCore\libs\muqsit\invmenu\type;
 
+use HiroTeam\HiroCore\libs\muqsit\invmenu\InvMenu;
 use HiroTeam\HiroCore\libs\muqsit\invmenu\type\util\InvMenuTypeBuilders;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\network\mcpe\protocol\types\inventory\WindowTypes;
@@ -44,7 +45,12 @@ final class InvMenuTypeRegistry {
 			->setBlockActorId("Hopper")
 			->setNetworkWindowType(WindowTypes::HOPPER)
 			->build());
-
+        $this->register(InvMenuTypeIds::TYPE_FURNACE, InvMenuTypeBuilders::BLOCK_ACTOR_FIXED()
+            ->setBlock(VanillaBlocks::FURNACE())
+            ->setBlockActorId("Radium furnace")
+            ->setSize(3)
+            ->setNetworkWindowType(WindowTypes::FURNACE)
+            ->build());
 		$this->register(InvMenuTypeIds::TYPE_WORKBENCH, new CraftingTableInvMenuType());
 	}
 

@@ -2,6 +2,8 @@
 
 namespace HiroTeam\HiroCore\entities\basic;
 
+use HiroTeam\HiroCore\libs\apibossbar\BossBar;
+use HiroTeam\HiroCore\utils\ItemUtils;
 use JetBrains\PhpStorm\Pure;
 use JsonException;
 use pocketmine\color\Color;
@@ -31,7 +33,6 @@ use pocketmine\Server;
 use pocketmine\utils\Config;
 use pocketmine\world\particle\DustParticle;
 use pocketmine\world\particle\ExplodeParticle;
-use pocketmine\world\particle\SmokeParticle;
 use pocketmine\world\Position;
 use pocketmine\world\sound\BarrelCloseSound;
 use pocketmine\world\sound\BarrelOpenSound;
@@ -40,7 +41,6 @@ use HiroTeam\HiroCore\api\TranslateAPI;
 use HiroTeam\HiroCore\libs\muqsit\invmenu\InvMenu;
 use HiroTeam\HiroCore\libs\muqsit\invmenu\type\InvMenuTypeIds;
 use HiroTeam\HiroCore\Loader;
-use HiroTeam\HiroCore\modules\BossBar;
 use HiroTeam\HiroCore\player\HiPlayer;
 use HiroTeam\HiroCore\resources\Resources;
 
@@ -102,10 +102,13 @@ class BoxEntity extends Human {
 	 * @param CompoundTag|null $nbt
 	 * @throws JsonException
 	 */
-	public function __construct(Location $location, ?CompoundTag $nbt = null) {
+	public function __construct(Location $location, ?CompoundTag $nbt = null, bool $delete = true) {
 		$this->config = new Config(Loader::getInstance()->getDataFolder() . "box.yml");
 		$skin = new Skin("HiroTeam\HiroCoreBox", Resources::PNGtoBYTES("entities/box/box"), "", "geometry.box", file_get_contents(Resources::getResourcesPath() . "images/entities/box/box.geometry.json"));
 		parent::__construct($location, $skin, $nbt);
+        if ($delete) {
+            $this->flagForDespawn();
+        }
 	}
 
 	public static function getNetworkTypeId(): string {
@@ -196,15 +199,13 @@ class BoxEntity extends Human {
 		} else {
 			$this->updateSkin("HiroTeam\HiroCoreBoxOpened", "box_opened", 1.9);
 		}
-
 		$this->bossBar = new BossBar();
-		$this->bossBar->setTitle($this->name . " | x " . $this->getPosition()->getFloorX() . " y " . $this->getPosition()->getFloorY() . " z " . $this->getPosition()->getFloorZ());
-		$this->bossBar->setTitle("BOX_INITIAL_TITLE", [
+		$this->bossBar->setTitle(TranslateAPI::getTranslation(TranslateAPI::DEFAULT_LANGUAGE,"BOX_INITIAL_TITLE", [
 			"rarity" => TranslateAPI::getTranslation(TranslateAPI::DEFAULT_LANGUAGE, $this->name),
 			"x" => $this->getPosition()->getFloorX(),
 			"y" => $this->getPosition()->getFloorY(),
 			"z" => $this->getPosition()->getFloorZ()
-		]);
+		]));
 		$this->bossBar->setPercentage(1);
 		$this->bossBar->setColor(BossBar::ALL_COLORS[$this->bossBarColor]);
 		$this->bossBar->addPlayers(Server::getInstance()->getOnlinePlayers());
@@ -342,7 +343,7 @@ class BoxEntity extends Human {
 
 							$this->deleteTask = new ClosureTask(function () use ($player) {
 								//TODO: Add translation
-								$this->bossBar->setTitle("BOX_TIME_BEFORE_DELETE", ["time" => $this->deleteTimer]);
+								$this->bossBar->setTitle(TranslateAPI::getTranslation(TranslateAPI::DEFAULT_LANGUAGE, "BOX_TIME_BEFORE_DELETE", ["time" => $this->deleteTimer]));
 								if ($this->deleteTimer <= 0) $this->flagForDespawn();
 								$this->deleteTimer -= 1;
 							});
@@ -391,12 +392,9 @@ class BoxEntity extends Human {
 		$i = 0;
 		foreach ($loots as $itemData) {
 			if ($i >= $dropData["number_items"]) break;
-			$itemData = explode(":", $itemData);
-			$item = ItemFactory::getInstance()->get($itemData[0], $itemData[1])->setCount(mt_rand(1, (int)$itemData[2]));
-			if (isset($itemData[3])) {
-				$enchantmentInstance = new EnchantmentInstance(EnchantmentIdMap::getInstance()->fromId($itemData[3]), $itemData[4] ?? 1);
-				$item->addEnchantment($enchantmentInstance);
-			}
+            $item = ItemUtils::itemDataDecode($itemData)[0];
+            $itemData = explode(":", $itemData);
+            $item->setCount(mt_rand(1, (int)$itemData[2]));
 			$contents[] = $item;
 			$i++;
 		}

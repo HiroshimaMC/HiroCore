@@ -17,6 +17,6 @@ class TestCommand extends Command {
 		if (!$sender instanceof HiPlayer) return;
 		$location = clone $sender->getLocation();
 		$location->y += 20;
-		(new BoxEntity($location))->spawnToAll();
+		(new BoxEntity($location, null, false))->spawnToAll();
 	}
 }

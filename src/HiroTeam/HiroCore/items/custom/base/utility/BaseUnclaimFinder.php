@@ -15,12 +15,19 @@ use pocketmine\item\Tool;
 abstract class BaseUnclaimFinder extends TieredTool
 {
 
-    protected int $chunkRadius = 3;
-
     const TILES_CLASSES = [
         Chest::class,
         NormalFurnace::class
     ];
+
+    const ICON = [
+        856 => '',
+        827 => '',
+        815 => '',
+        842 => ''
+    ];
+
+    protected int $chunkRadius = 3;
 
     public function __construct(ItemIdentifier $identifier, string $name, ICustomTier $tier)
     {
@@ -69,7 +76,7 @@ abstract class BaseUnclaimFinder extends TieredTool
                 }
             }
         }
-        $player->getScoreboard()->setContent(Scoreboard::UNCLAIM_FINDER, new ScoreboardContent(0,1, "$count %%%% [UI]"));
+        $player->getScoreboard()->setContent(Scoreboard::UNCLAIM_FINDER, new ScoreboardContent(0,1, "$count %%%%" . self::ICON[$this->getId()]));
         $player->getScoreboard()->sendToPlayer();
     }
 }

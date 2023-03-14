@@ -6,6 +6,7 @@ use HiroTeam\HiroCore\api\ChestRefillApi;
 use HiroTeam\HiroCore\api\TeleportAPI;
 use HiroTeam\HiroCore\api\TradeAPI;
 use HiroTeam\HiroCore\api\TranslateAPI;
+use HiroTeam\HiroCore\blocks\custom\RadiumFurnace;
 use HiroTeam\HiroCore\HiroCoreMain;
 use HiroTeam\HiroCore\tasks\basics\DelayTeleportTask;
 use pocketmine\block\BlockLegacyIds;

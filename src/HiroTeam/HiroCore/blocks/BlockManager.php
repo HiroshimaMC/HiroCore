@@ -12,6 +12,7 @@ use HiroTeam\HiroCore\blocks\custom\drawer\DrawerPackedBlock;
 use HiroTeam\HiroCore\blocks\custom\drawer\RadiumDrawerBlock;
 use HiroTeam\HiroCore\blocks\custom\drawer\UraniumDrawerBlock;
 use HiroTeam\HiroCore\blocks\custom\obsidian\Obsidian;
+use HiroTeam\HiroCore\blocks\custom\RadiumFurnace;
 use HiroTeam\HiroCore\blocks\luckyBlock\LuckyBlock;
 use HiroTeam\HiroCore\blocks\vanilla\basalt\Basalt;
 use HiroTeam\HiroCore\blocks\vanilla\basalt\PolishedBasalt;
@@ -51,7 +52,8 @@ use HiroTeam\HiroCore\items\RuntimeIdsManager;
 use HiroTeam\HiroCore\items\VanillaItemsIds;
 use HiroTeam\HiroCore\Loader;
 use HiroTeam\HiroCore\resources\Resources;
-use HiroTeam\HiroCore\tile\custom\drawer\DrawerTile;
+use HiroTeam\HiroCore\tile\custom\DrawerTile;
+use HiroTeam\HiroCore\tile\custom\RadiumFurnaceTile;
 use HiroTeam\HiroCore\tile\vanilla\Campfire as TileCampfire;
 use HiroTeam\HiroCore\tile\vanilla\Conduit as TileConduit;
 use pocketmine\block\Block;
@@ -67,6 +69,7 @@ use pocketmine\block\FenceGate;
 use pocketmine\block\Opaque;
 use pocketmine\block\Stair;
 use pocketmine\block\StonePressurePlate;
+use pocketmine\block\tile\NormalFurnace as TileNormalFurnace;
 use pocketmine\block\tile\Sign as TileSign;
 use pocketmine\block\utils\SlabType;
 use pocketmine\block\utils\TreeType;
@@ -502,6 +505,33 @@ class BlockManager
                 ],
                 'geometry.drawer'
             ),
+            new CustomBlock(
+                'radium_furnace',
+                fn() => new RadiumFurnace(new BlockIdentifier(1020, 0, null, RadiumFurnaceTile::class), 'Radium furnace', new BBI(3.5, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel())),
+                [
+                    new Material(Material::TARGET_UP, "radium_furnace_top", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_DOWN, "radium_furnace_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_NORTH, "radium_furnace_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_EAST, "radium_furnace_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_SOUTH, "radium_furnace_front_off", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_WEST, "radium_furnace_side", Material::RENDER_METHOD_ALPHA_TEST)
+                ],
+                'geometry.drawer'
+            ),
+            new CustomBlock(
+                'radium_furnace_on',
+                fn() => new RadiumFurnace(new BlockIdentifier(1021, 0, null, RadiumFurnaceTile::class), 'Radium furnace', new BBI(3.5, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel())),
+                [
+                    new Material(Material::TARGET_UP, "radium_furnace_top", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_DOWN, "radium_furnace_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_NORTH, "radium_furnace_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_EAST, "radium_furnace_side", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_SOUTH, "radium_furnace_front_on", Material::RENDER_METHOD_ALPHA_TEST),
+                    new Material(Material::TARGET_WEST, "radium_furnace_side", Material::RENDER_METHOD_ALPHA_TEST)
+                ],
+                'geometry.drawer'
+            ),
+
         ];
         //$customBlocks[] = new CustomBlock(
         //    'test',
@@ -534,12 +564,17 @@ class BlockManager
         //}
        //$customBlocks[] = new CustomBlock(
        //    'elevator2',
-       //    fn() => new Block(new BlockIdentifier(1013, 1), 'Elevator', new BBI(3, BlockToolType::PICKAXE, ToolTier::IRON()->getHarvestLevel())),
+       //    fn() => new Block(new BlockIdentifier(1020, 0), 'Elevator2', new BBI(3, BlockToolType::PICKAXE, ToolTier::IRON()->getHarvestLevel())),
        //    [
-       //        new Material(Material::TARGET_ALL, "lucky_block", Material::RENDER_METHOD_ALPHA_TEST),
-       //        new Material(Material::TARGET_ALL, "radium_block", Material::RENDER_METHOD_ALPHA_TEST)
-       //    ],
+       //        new Material(Material::TARGET_ALL, "elevator2", Material::RENDER_METHOD_ALPHA_TEST),
+//
+       //    ]
        //);
+       // $customBlocks[] = new CustomBlock(
+       //     'elevator3',
+       //     fn() => new Block(new BlockIdentifier(1020,1), 'Elevator3', new BBI(3, BlockToolType::PICKAXE, ToolTier::IRON()->getHarvestLevel())),
+       //     [ new Material(Material::TARGET_ALL, "random_ore", Material::RENDER_METHOD_ALPHA_TEST)]
+       // );
 
         foreach ($customBlocks as $customBlock) {
             $vectors = $customBlock->getModelVectors();
@@ -564,7 +599,6 @@ class BlockManager
         //BlockFactory::getInstance()->register($default);
         $vectors = $defaultCustomBlock->getModelVectors();
         $model = new Model($defaultCustomBlock->getMaterials(), $defaultCustomBlock->getGeometry(), $vectors[0], $vectors[1], $defaultCustomBlock->isCollision());
-        var_dump('pass');
         CustomiesBlockFactory::getInstance()->registerBlock($getDefaultBlock, $defaultCustomBlock->getIdentifier(), $model, $defaultCustomBlock->getCreativeInfo());
         foreach ($default->getIdInfo()->getAllBlockIds() as $id) {
             $ids[$id] = $id;

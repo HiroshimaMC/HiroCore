@@ -57,9 +57,9 @@ use HiroTeam\HiroCore\commands\utils\TestCommand;
 use HiroTeam\HiroCore\commands\warp\DelWarpCommand;
 use HiroTeam\HiroCore\commands\warp\SetWarpCommand;
 use HiroTeam\HiroCore\commands\warp\WarpCommand;
+use HiroTeam\HiroCore\crafting\CustomFurnaceType;
 use HiroTeam\HiroCore\enchantment\CustomEnchantments;
 use HiroTeam\HiroCore\entities\EntityManager;
-use HiroTeam\HiroCore\inventories\trade\TestInv;
 use HiroTeam\HiroCore\items\ItemManager;
 use HiroTeam\HiroCore\libs\apibossbar\API;
 use HiroTeam\HiroCore\libs\AwaitStd\AwaitStd;
@@ -196,7 +196,7 @@ class Loader extends PluginBase
 
     protected function onEnable(): void
     {
-
+        CustomFurnaceType::init();
         BlockManager::init();
         ItemManager::init();
         SkinAdapterSingleton::set(new LegacySkinAdapter());
@@ -323,8 +323,8 @@ class Loader extends PluginBase
             new AcceptTradeCommand(),
 
             // TEST
-            //new TestCommand(),
-            // new Test2Command()
+            new TestCommand(),
+            //new Test2Command()
         ]);
     }
 

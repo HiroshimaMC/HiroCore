@@ -24,10 +24,10 @@ abstract class BaseDynamite extends Throwable implements Explosive
 
     private Entity $entityHit;
 
-    public function __construct(Location $location, ?CompoundTag $nbt = null, ?Entity $shootingEntity = null, bool $isLaunch = false)
+    public function __construct(Location $location, ?CompoundTag $nbt = null, ?Entity $shootingEntity = null, bool $delete = true)
     {
         parent::__construct($location, $shootingEntity, $nbt);
-        if (!$isLaunch) {
+        if ($delete) {
             $this->flagForDespawn();
         } else {
             $dynamite = $this;

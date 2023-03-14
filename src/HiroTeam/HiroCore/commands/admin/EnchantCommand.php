@@ -28,10 +28,11 @@ class EnchantCommand extends BaseCommand
 
     public function onRun(CommandSender $sender, string $aliasUsed, array $args): void
     {
+        /** @var HiPlayer $sender */
         /** @var HiPlayer $player */
         $player = Server::getInstance()->getPlayerByPrefix($args['player']);
         if ($player === null) {
-            $player->sendTranslateMessage('BASIC_EXCEPTION_PLAYER_NOT_CONNECTED', ['player' => $args['player']]);
+            $sender->sendTranslateMessage('BASIC_EXCEPTION_PLAYER_NOT_CONNECTED', ['player' => $args['player']]);
             return;
         }
 
