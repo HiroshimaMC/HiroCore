@@ -59,7 +59,7 @@ ranks:
       - mod
 
   - name: ADMIN
-    chat: §c[§e{fac_rank}{fac_name}§c][{rank}] {name} §l§c»§r§c {msg}
+    chat: §c[{fac_rank}{fac_name}][{rank}] {name} §l§c»§r§c {msg}
     nametag: §c[§e{fac_rank}{fac_name}§c][{rank}]{line}§3{device}{line}§c{name}
     permissions:
       - vip
@@ -70,7 +70,7 @@ ranks:
       - admin
 
   - name: OWNER
-    chat: §4[§e{fac_rank}{fac_name}§4][{rank}] {name} §l§4»§r§4 {msg}
+    chat: §4[{fac_rank}{fac_name}][{rank}] {name} §l§4»§r§4 {msg}
     nametag: §4[§e{fac_rank}{fac_name}§4][{rank}]{line}§3{device}{line}§4{name}
     permissions:
       - vip
