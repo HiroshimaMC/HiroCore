@@ -572,7 +572,47 @@ class BlockManager
                 'geometry.slime_pad',
                 [new Vector3(-5, 0, -5), new Vector3(10, 5, 10)],
                 false
-            )
+            ),
+            new CustomBlock(
+                'iron_spikes',
+                fn() => new Block(new BlockIdentifier(1028, 0), 'Iron spikes', new BBI(3.5, BlockToolType::PICKAXE, ToolTier::IRON()->getHarvestLevel(), 30)),
+                [],
+                'geometry.spikes',
+                [],
+                false
+            ),
+            new CustomBlock(
+                'diamond_spikes',
+                fn() => new Block(new BlockIdentifier(1029, 0), 'Diamond spikes', new BBI(3.5, BlockToolType::PICKAXE, ToolTier::IRON()->getHarvestLevel(), 30)),
+                [],
+                'geometry.spikes',
+                [],
+                false
+            ),
+            new CustomBlock(
+                'uranium_spikes',
+                fn() => new Block(new BlockIdentifier(1030, 0), 'Uranium spikes', new BBI(3.5, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel(), 30)),
+                [],
+                'geometry.spikes',
+                [],
+                false
+            ),
+            new CustomBlock(
+                'radium_spikes',
+                fn() => new Block(new BlockIdentifier(1031, 0), 'Radium spikes', new BBI(3.5, BlockToolType::PICKAXE, ToolTier::DIAMOND()->getHarvestLevel(), 30)),
+                [],
+                'geometry.spikes',
+                [],
+                false
+            ),
+            new CustomBlock(
+                'thorium_spikes',
+                fn() => new Block(new BlockIdentifier(1032, 0), 'Thorium spikes', new BBI(3.5, BlockToolType::PICKAXE, CustomPickaxeToolTier::RADIUM()->getHarvestLevel(), 6000)),
+                [],
+                'geometry.spikes',
+                [],
+                false
+            ),
         ];
         //$customBlocks[] = new CustomBlock(
         //    'test',
