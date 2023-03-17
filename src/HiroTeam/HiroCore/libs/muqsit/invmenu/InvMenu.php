@@ -5,6 +5,7 @@
 namespace HiroTeam\HiroCore\libs\muqsit\invmenu;
 
 use Closure;
+use HiroTeam\HiroCore\blocks\custom\RadiumFurnace;
 use HiroTeam\HiroCore\libs\muqsit\invmenu\inventory\SharedInvMenuSynchronizer;
 use HiroTeam\HiroCore\libs\muqsit\invmenu\session\InvMenuInfo;
 use HiroTeam\HiroCore\libs\muqsit\invmenu\transaction\DeterministicInvMenuTransaction;
@@ -113,10 +114,8 @@ class InvMenu implements InvMenuTypeIds {
 		$player->removeCurrentWindow();
         $playerName = $player->getName();
         $time = time();
-        var_dump('no pass');
         if (!isset(self::$cooldown[$playerName]) || self::$cooldown[$playerName] < $time){
             self::$cooldown[$playerName] = $time + 3;
-            var_dump('pass');
             $session = InvMenuHandler::getPlayerManager()->get($player);
             $network = $session->getNetwork();
             if ($network->getPending() >= 8) {
@@ -185,7 +184,6 @@ class InvMenu implements InvMenuTypeIds {
 		if ($this->inventory_close_listener !== null) {
 			($this->inventory_close_listener)($player, $this->getInventory());
 		}
-
 		InvMenuHandler::getPlayerManager()->get($player)->removeCurrentMenu();
 	}
 }

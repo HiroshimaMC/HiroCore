@@ -47,7 +47,7 @@ abstract class FakeInventory extends SimpleInventory implements BlockInventory
     protected string $title;
     protected int $size;
     protected bool $inventoryBehindPlayer;
-    private HiPlayer $viewer;
+    protected HiPlayer $viewer;
 
     public function __construct($title = "Fake Inventory", $size = FakeInventorySize::SMALL_CHEST, $inventoryBehindPlayer = true)
     {
@@ -93,7 +93,7 @@ abstract class FakeInventory extends SimpleInventory implements BlockInventory
         parent::onClose($player);
     }
 
-    private function blockPacket(Vector3 $pos, Block $block): UpdateBlockPacket
+    protected function blockPacket(Vector3 $pos, Block $block): UpdateBlockPacket
     {
         return UpdateBlockPacket::create(
             new BlockPosition($pos->x, $pos->y, $pos->z),
@@ -232,7 +232,7 @@ abstract class FakeInventory extends SimpleInventory implements BlockInventory
         }
     }
 
-    private function blockActorDataPacket(Vector3 $pos, ?Vector3 $pair): BlockActorDataPacket
+    protected function blockActorDataPacket(Vector3 $pos, ?Vector3 $pair): BlockActorDataPacket
     {
         $blockActorDataTag = CompoundTag::create()
             ->setString(Tile::TAG_ID, TileFactory::getInstance()->getSaveId(Chest::class))

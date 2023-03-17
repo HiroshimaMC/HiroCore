@@ -7,6 +7,7 @@ use customiesdevs\customies\block\permutations\Permutations;
 use customiesdevs\customies\block\permutations\RotatableTrait;
 use HiroTeam\HiroCore\libs\muqsit\invmenu\InvMenu;
 use HiroTeam\HiroCore\libs\muqsit\invmenu\type\InvMenuTypeIds;
+use HiroTeam\HiroCore\utils\Format;
 use pocketmine\block\Block;
 use pocketmine\block\BlockBreakInfo;
 use pocketmine\block\BlockIdentifier;
@@ -49,7 +50,6 @@ class RadiumFurnace extends Furnace implements Permutable
     }
     public function onInteract(Item $item, int $face, Vector3 $clickVector, ?Player $player = null): bool
     {
-
         if ($player instanceof Player) {
             $furnace = $this->position->getWorld()->getTile($this->position);
             if ($furnace instanceof TileFurnace && $furnace->canOpenWith($item->getCustomName())) {
@@ -58,8 +58,6 @@ class RadiumFurnace extends Furnace implements Permutable
                 //$player->setCurrentWindow($furnace->getInventory());
             }
         }
-
         return true;
     }
-
 }

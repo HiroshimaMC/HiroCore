@@ -2,12 +2,17 @@
 
 namespace HiroTeam\HiroCore\items\custom\base\utility;
 
+use HiroTeam\HiroCore\blocks\custom\Jammer;
 use HiroTeam\HiroCore\items\custom\base\tiers\ICustomTier;
 use HiroTeam\HiroCore\player\HiPlayer;
 use HiroTeam\HiroCore\player\instances\scoreboard\Scoreboard;
 use HiroTeam\HiroCore\player\instances\scoreboard\ScoreboardContent;
-use pocketmine\block\tile\Chest;
+use HiroTeam\HiroCore\tile\custom\JammerTile;
+use HiroTeam\HiroCore\world\HiroWorld;
+use pocketmine\block\tile\Chest as TileChest;
 use pocketmine\block\tile\NormalFurnace;
+use pocketmine\block\tile\Tile;
+use pocketmine\block\TrappedChest;
 use pocketmine\item\ItemIdentifier;
 use pocketmine\item\TieredTool;
 use pocketmine\item\Tool;
@@ -16,7 +21,7 @@ abstract class BaseUnclaimFinder extends TieredTool
 {
 
     const TILES_CLASSES = [
-        Chest::class,
+        TileChest::class,
         NormalFurnace::class
     ];
 
@@ -58,7 +63,8 @@ abstract class BaseUnclaimFinder extends TieredTool
         $minZ = $centerChunkZ - $this->chunkRadius;
         $maxZ = $centerChunkZ + $this->chunkRadius;
 
-        $count = 0;
+        $jammers = [];
+        $detectedTiles = [];
         for ($chunkX = $minX; $chunkX <= $maxX; $chunkX++) {
             for ($chunkZ = $minZ; $chunkZ <= $maxZ; $chunkZ++) {
                 $chunk = $world->getChunk($chunkX, $chunkZ);
@@ -66,16 +72,36 @@ abstract class BaseUnclaimFinder extends TieredTool
                    $chunk = $world->loadChunk($chunkX, $chunkZ);
                 }
                 if (!$chunk) continue;
+
                 foreach ($chunk->getTiles() as $tile){
+                    if ($tile instanceof JammerTile){
+                        $jammers[] = $tile;
+                        continue;
+                    }
                     foreach (self::TILES_CLASSES as $class){
                         if ($tile instanceof $class){
-                            $count++;
+                            $detectedTiles[] = $tile;
                             break;
                         }
                     }
                 }
             }
         }
+        /** @var \HiroTeam\HiroCore\tile\custom\JammerTile $jammer */
+        foreach ($jammers as $jammer){
+            $i = 0;
+            /** @var Tile $tile */
+            foreach ($detectedTiles as $index => $tile){
+                if(
+                    $i < Jammer::RANGE &&
+                    HiroWorld::getInstance()->isSquareAround($jammer->getPosition(), $tile->getPosition(), Jammer::RADIUS)
+                ){
+                    unset($detectedTiles[$index]);
+                    $i++;
+                }
+            }
+        }
+        $count = count($detectedTiles);
         $player->getScoreboard()->setContent(Scoreboard::UNCLAIM_FINDER, new ScoreboardContent(0,1, "$count %%%%" . self::ICON[$this->getId()]));
         $player->getScoreboard()->sendToPlayer();
     }

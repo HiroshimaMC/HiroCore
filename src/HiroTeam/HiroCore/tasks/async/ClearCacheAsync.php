@@ -1,6 +1,6 @@
 <?php
 
-namespace HiroTeam\HiroCore\tasks\server\async;
+namespace HiroTeam\HiroCore\tasks\async;
 
 use HiroTeam\HiroCore\blocks\custom\base\BaseDurabilityObsidian;
 use pocketmine\scheduler\AsyncTask;

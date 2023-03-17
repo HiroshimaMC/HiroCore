@@ -31,7 +31,7 @@ class ChestRefillApi
         self::$instance = $this;
         $this->data = new Config(Loader::getInstance()->getDataFolder() . 'data/chestRefill.yml', Config::YAML);
         $this->config = new Config(Loader::getInstance()->getDataFolder() . 'chestRefill.yml', Config::YAML);
-        new ChestRefillTask();
+
     }
 
     private function add(Position $position){

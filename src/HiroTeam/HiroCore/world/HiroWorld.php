@@ -41,4 +41,19 @@ class HiroWorld
         }
         return FactionAPI::isPlayerClaimFromPosition($player, $position);
     }
+
+    public function isSquareAround(Position $centerPosition, Position $targetPosition, int $radius): bool{
+        $minX = $centerPosition->getFloorX() - $radius;
+        $minY = $centerPosition->getFloorY() - $radius;
+        $minZ = $centerPosition->getFloorZ() - $radius;
+        $maxX = $centerPosition->getFloorX() + $radius;
+        $maxY = $centerPosition->getFloorY() + $radius;
+        $maxZ = $centerPosition->getFloorZ() + $radius;
+        $x = $targetPosition->getFloorX();
+        $y = $targetPosition->getFloorY();
+        $z = $targetPosition->getFloorZ();
+        return $minX <= $x && $x <= $maxX &&
+            $minY <= $y && $y <= $maxY &&
+            $minZ <= $z && $z <= $maxZ;
+    }
 }

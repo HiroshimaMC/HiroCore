@@ -54,11 +54,6 @@ trait PlaceExpandTrait
         for ($x = $minX; $x <= $maxX; $x++) {
             for ($y = $minY; $y <= $maxY; $y++) {
                 for ($z = $minZ; $z <= $maxZ; $z++) {
-                    if (
-                        $position->getX() === $x &&
-                        $position->getY() === $z &&
-                        $position->getZ() === $z
-                    ) continue;
                     $targetPosition = new Position($x, $y, $z, $world);
                     if (!HiroWorld::getInstance()->canInteract($player, $targetPosition)) continue;
                     $targetBlock = $world->getBlock($targetPosition);

@@ -11,8 +11,14 @@ use HiroTeam\HiroCore\blocks\custom\drawer\DrawerBlock;
 use HiroTeam\HiroCore\blocks\custom\drawer\DrawerPackedBlock;
 use HiroTeam\HiroCore\blocks\custom\drawer\RadiumDrawerBlock;
 use HiroTeam\HiroCore\blocks\custom\drawer\UraniumDrawerBlock;
+use HiroTeam\HiroCore\blocks\custom\Jammer;
 use HiroTeam\HiroCore\blocks\custom\obsidian\Obsidian;
+use HiroTeam\HiroCore\blocks\custom\obsidian\RenforcedObsidian;
 use HiroTeam\HiroCore\blocks\custom\RadiumFurnace;
+use HiroTeam\HiroCore\blocks\custom\SlimePad;
+use HiroTeam\HiroCore\blocks\custom\xpbush\XpBush0;
+use HiroTeam\HiroCore\blocks\custom\xpbush\XpBush1;
+use HiroTeam\HiroCore\blocks\custom\XpStorage;
 use HiroTeam\HiroCore\blocks\luckyBlock\LuckyBlock;
 use HiroTeam\HiroCore\blocks\vanilla\basalt\Basalt;
 use HiroTeam\HiroCore\blocks\vanilla\basalt\PolishedBasalt;
@@ -53,7 +59,10 @@ use HiroTeam\HiroCore\items\VanillaItemsIds;
 use HiroTeam\HiroCore\Loader;
 use HiroTeam\HiroCore\resources\Resources;
 use HiroTeam\HiroCore\tile\custom\DrawerTile;
+use HiroTeam\HiroCore\tile\custom\JammerTile;
 use HiroTeam\HiroCore\tile\custom\RadiumFurnaceTile;
+use HiroTeam\HiroCore\tile\custom\XpBushTile;
+use HiroTeam\HiroCore\tile\custom\XpStorageTile;
 use HiroTeam\HiroCore\tile\vanilla\Campfire as TileCampfire;
 use HiroTeam\HiroCore\tile\vanilla\Conduit as TileConduit;
 use pocketmine\block\Block;
@@ -79,6 +88,7 @@ use pocketmine\block\WoodenTrapdoor;
 use pocketmine\inventory\CreativeInventory;
 use pocketmine\item\StringToItemParser;
 use pocketmine\item\ToolTier;
+use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\convert\RuntimeBlockMapping;
 use pocketmine\scheduler\AsyncTask;
 use pocketmine\Server;
@@ -323,7 +333,6 @@ class BlockManager
             $mcpeName = $nbt->getString("name");
             $meta = isset($metaMap[$mcpeName]) ? ($metaMap[$mcpeName] + 1) : 0;
             $id = $blockIdMap[$mcpeName] ?? BlockLegacyIds::AIR;
-
             if ($id !== BlockLegacyIds::AIR && $meta <= 15 && !BlockFactory::getInstance()->isRegistered($id, $meta)) {
                 $metaMap[$mcpeName] = $meta;
                 $method->invoke($instance, $runtimeId, $id, $meta);
@@ -346,7 +355,7 @@ class BlockManager
         $customBlocks = [
             new CustomBlock(
                 'renforced_obsidian',
-                fn() => new Block(new BlockIdentifier(1000, 0), 'Renforced obsidian', new BBI(60, BlockToolType::PICKAXE, CustomPickaxeToolTier::URANIUM()->getHarvestLevel(), BaseDurabilityObsidian::DEFAULT_BLAST_RESISTANCE))
+                fn() => new RenforcedObsidian(new BlockIdentifier(1000, 0), 'Renforced obsidian', new BBI(60, BlockToolType::PICKAXE, CustomPickaxeToolTier::URANIUM()->getHarvestLevel(), BaseDurabilityObsidian::DEFAULT_BLAST_RESISTANCE))
             ),
             new CustomBlock(
                 'isotope_block',
@@ -528,10 +537,42 @@ class BlockManager
                     new Material(Material::TARGET_EAST, "radium_furnace_side", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_SOUTH, "radium_furnace_front_on", Material::RENDER_METHOD_ALPHA_TEST),
                     new Material(Material::TARGET_WEST, "radium_furnace_side", Material::RENDER_METHOD_ALPHA_TEST)
-                ],
-                'geometry.drawer'
+                ]
             ),
-
+            new CustomBlock(
+                'jammer',
+                fn() => new Jammer(new BlockIdentifier(1022, 0, null, JammerTile::class), 'Jammer', new BBI(3, BlockToolType::PICKAXE)),
+                [],
+                'geometry.jammer'
+            ),
+            new CustomBlock(
+                'cobblebreaker',
+                fn() => new Block(new BlockIdentifier(1023, 0), 'Cobble breaker', new BBI(3, BlockToolType::PICKAXE)),
+                [],
+                'geometry.cobblebreaker'
+            ),
+            new CustomBlock(
+                'xp_storage',
+                fn() => new XpStorage(new BlockIdentifier(1024, 0, null, XpStorageTile::class), 'Xp storage', new BBI(3, BlockToolType::PICKAXE)),
+                [],
+                'geometry.xp_storage'
+            ),
+            new CustomBlock(
+                'xp_bush_0',
+                fn() => new XpBush0(new BlockIdentifier(1025, 0, null, XpBushTile::class), 'Xp bush', new BBI(1))
+            ),
+            new CustomBlock(
+                'xp_bush_1',
+                fn() => new XpBush1(new BlockIdentifier(1026, 0, null, XpBushTile::class), 'Xp bush', new BBI(1))
+            ),
+            new CustomBlock(
+                'slime_pad',
+                fn() => new SlimePad(new BlockIdentifier(1027, 0, null, XpBushTile::class), 'Xp bush', new BBI(1)),
+                [],
+                'geometry.slime_pad',
+                [new Vector3(-5, 0, -5), new Vector3(10, 5, 10)],
+                false
+            )
         ];
         //$customBlocks[] = new CustomBlock(
         //    'test',

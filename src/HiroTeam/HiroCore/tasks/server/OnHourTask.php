@@ -2,11 +2,12 @@
 
 namespace HiroTeam\HiroCore\tasks\server;
 
+use HiroTeam\HiroCore\api\TemporaryBlockAPI;
+use HiroTeam\HiroCore\tasks\async\ClearCacheAsync;
 use HiroTeam\HiroCore\tasks\BaseDelayedTask;
-use HiroTeam\HiroCore\tasks\server\async\ClearCacheAsync;
 use pocketmine\Server;
 
-class ClearCacheTask extends BaseDelayedTask
+class OnHourTask extends BaseDelayedTask
 {
 
     public function getTick(): int
@@ -17,5 +18,6 @@ class ClearCacheTask extends BaseDelayedTask
     public function onRun(): void
     {
         Server::getInstance()->getAsyncPool()->submitTask(new ClearCacheAsync());
+        TemporaryBlockAPI::getInstance()->updateTemporaryBlocks();
     }
 }

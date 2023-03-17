@@ -13,6 +13,8 @@ use HiroTeam\HiroCore\Loader;
 use HiroTeam\HiroCore\player\HiPlayer;
 use HiroTeam\HiroCore\tasks\item\UnclaimFinderTask;
 use HiroTeam\HiroCore\world\HiroWorld;
+use pocketmine\block\Barrel;
+use pocketmine\block\Bedrock;
 use pocketmine\block\BlockFactory;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\event\block\BlockPlaceEvent;
@@ -96,15 +98,19 @@ class CustomItemListener extends PluginListener
      */
     public function onInteractObsiBreaker(PlayerInteractEvent $event){
         $item = $event->getItem();
-        $blockPosition = $event->getBlock()->getPosition();
+        $block = $event->getBlock();
+        $blockPosition = $block->getPosition();
         if (
             $item instanceof ObsidianBreaker &&
-            !HiroWorld::getInstance()->isArea($blockPosition)
+            !HiroWorld::getInstance()->isArea($blockPosition) &&
+            !$block instanceof Bedrock &&
+            $block->getId() !== -161 &&
+            $block->getId() !== 95
         ){
             $world = $blockPosition->getWorld();
             $world->addParticle($blockPosition, new HugeExplodeSeedParticle());
             $world->addSound($blockPosition, new ExplodeSound());
-            $world->setBlock($blockPosition, VanillaBlocks::AIR());
+            $world->getBlock($blockPosition)->onBreak(VanillaItems::AIR());
             $item->pop();
             $event->getPlayer()->getInventory()->setItemInHand($item);
             $event->cancel();

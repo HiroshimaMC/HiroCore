@@ -98,6 +98,8 @@ class HiPlayer extends Player implements BasePlayer {
 
     private Scoreboard $scoreboard;
 
+    private int $cancelNextFallDamage;
+
     public function getName(): string{
         $username = $this->username;
 
@@ -571,7 +573,18 @@ class HiPlayer extends Player implements BasePlayer {
         if ($this->isInvincible()){
             $source->cancel();
         }
-        parent::attack($source);
+        $cancel = false;
+        if ($source->getCause() === EntityDamageEvent::CAUSE_FALL){
+            if (isset($this->cancelNextFallDamage)){
+                if ($this->cancelNextFallDamage >= time()){
+                    $cancel = true;
+                }
+                unset($this->cancelNextFallDamage);
+            }
+        }
+        if (!$cancel){
+            parent::attack($source);
+        }
     }
 
     /**
@@ -588,6 +601,18 @@ class HiPlayer extends Player implements BasePlayer {
         foreach ($returnItems as $item){
             $this->getWorld()->dropItem($position, $item);
         }
+    }
+
+    public function removeItemHand(Item $item, int $count = 1): bool{
+        $itemHand = $this->getInventory()->getItemInHand();
+        if(!$itemHand->equals($item)) return false;
+        $itemHandCount = $itemHand->getCount();
+        if($count > $itemHandCount){
+           return false;
+        }
+        $newItem = $itemHand->setCount($itemHandCount - $count);
+        $this->getInventory()->setItemInHand($newItem);
+        return true;
     }
 
     public function sendMessage(Translatable|string $message): void
@@ -631,6 +656,11 @@ class HiPlayer extends Player implements BasePlayer {
     public function getBreakTime(): int
     {
         return $this->breakTime;
+    }
+
+    public function cancelNextFallDamage(): void
+    {
+        $this->cancelNextFallDamage = time() + 5;
     }
 
     protected function initHumanData(CompoundTag $nbt): void

@@ -2,12 +2,11 @@
 
 namespace HiroTeam\HiroCore;
 
-use customiesdevs\customies\block\CustomiesBlockFactory;
-use customiesdevs\customies\world\LegacyBlockIdToStringIdMap;
 use HiroTeam\HiroCore\api\ChestRefillApi;
 use HiroTeam\HiroCore\api\FactionAPI;
 use HiroTeam\HiroCore\api\RankAPI;
 use HiroTeam\HiroCore\api\TeleportAPI;
+use HiroTeam\HiroCore\api\TemporaryBlockAPI;
 use HiroTeam\HiroCore\api\TranslateAPI;
 use HiroTeam\HiroCore\api\WarpAPI;
 use HiroTeam\HiroCore\blocks\BlockManager;
@@ -80,22 +79,21 @@ use HiroTeam\HiroCore\listeners\ServerListener;
 use HiroTeam\HiroCore\listeners\ShieldListener;
 use HiroTeam\HiroCore\player\HiPlayer;
 use HiroTeam\HiroCore\tasks\server\BroadcastAdsTask;
+use HiroTeam\HiroCore\tasks\server\ChestRefillTask;
 use HiroTeam\HiroCore\tasks\server\ClearCacheTask;
 use HiroTeam\HiroCore\tasks\server\ClearLagTask;
 use HiroTeam\HiroCore\tasks\server\FactionBorderTask;
+use HiroTeam\HiroCore\tasks\server\OnHourTask;
+use HiroTeam\HiroCore\tasks\server\OnMinuteTask;
 use HiroTeam\HiroCore\tile\TileManager;
 use HiroTeam\HiroCore\utils\LegacySkinAdapter;
-use pocketmine\block\VanillaBlocks;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 use pocketmine\data\bedrock\EnchantmentIdMap;
-use pocketmine\data\bedrock\LegacyItemIdToStringIdMap;
 use pocketmine\item\ItemFactory;
-use pocketmine\item\StringToItemParser;
 use pocketmine\network\mcpe\convert\SkinAdapterSingleton;
 use pocketmine\plugin\PluginBase;
 use pocketmine\Server;
-use pocketmine\utils\Config;
 use Webmozart\PathUtil\Path;
 
 class Loader extends PluginBase
@@ -184,6 +182,7 @@ class Loader extends PluginBase
         new TeleportAPI();
         new WarpAPI();
         new ChestRefillApi();
+        new TemporaryBlockAPI();
     }
 
     /**
@@ -333,11 +332,14 @@ class Loader extends PluginBase
         new BroadcastAdsTask();
         new FactionBorderTask();
         new ClearLagTask();
-        new ClearCacheTask();
+        new OnHourTask();
+        new OnMinuteTask();
+        new ChestRefillTask();
     }
 
     protected function onDisable(): void
     {
+        TemporaryBlockAPI::getInstance()->save();
         foreach ($this->getServer()->getOnlinePlayers() as $player){
             $player->kick('Redémarrage');
         }

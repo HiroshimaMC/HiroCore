@@ -72,7 +72,7 @@ trait BreakExpandTrait
                 for ($z = $minZ; $z <= $maxZ; $z++) {
                     if (
                         $blockPosition->getX() === $x &&
-                        $blockPosition->getY() === $z &&
+                        $blockPosition->getY() === $y &&
                         $blockPosition->getZ() === $z
                     ) continue;
                     $targetPosition = new Position($x, $y, $z, $world);

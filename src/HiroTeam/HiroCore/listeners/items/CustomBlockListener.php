@@ -3,10 +3,13 @@
 namespace HiroTeam\HiroCore\listeners\items;
 
 use HiroTeam\HiroCore\blocks\custom\base\BaseDrawer;
+use HiroTeam\HiroCore\blocks\custom\XpStorage;
 use HiroTeam\HiroCore\forms\drawer\OpenDrawerForm;
+use HiroTeam\HiroCore\forms\xpstorage\OpenXpStorageForm;
 use HiroTeam\HiroCore\listeners\PluginListener;
 use HiroTeam\HiroCore\player\HiPlayer;
 use HiroTeam\HiroCore\tile\custom\DrawerTile;
+use HiroTeam\HiroCore\tile\custom\XpStorageTile;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\event\player\PlayerInteractEvent;
 use pocketmine\item\ItemFactory;
@@ -98,5 +101,17 @@ class CustomBlockListener extends PluginListener
         }
         $world->setBlock($block->getPosition(), VanillaBlocks::AIR());
         $world->dropItem($blockPosition, $drawerPacked);
+    }
+
+    public function onInteractXpStorage(PlayerInteractEvent $event){
+        $block = $event->getBlock();
+        if (!$block instanceof XpStorage) return;
+        if ($event->getAction() !== PlayerInteractEvent::RIGHT_CLICK_BLOCK) return;
+        $blockPosition = $block->getPosition();
+        $tile = $blockPosition->getWorld()->getTile($blockPosition);
+        if ($tile instanceof XpStorageTile){
+            new OpenXpStorageForm($event->getPlayer(), $tile);
+            $event->cancel();
+        }
     }
 }
